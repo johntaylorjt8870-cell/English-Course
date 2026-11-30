@@ -1456,6 +1456,10 @@
   line-height: 1.4;
 }
 
+.lesson62 aside nav button[aria-current="step"] .l62-rail-title {
+  color: inherit;
+}
+
 .l62-rail-meta {
   font-size: 0.75rem;
   color: var(--l62-muted);

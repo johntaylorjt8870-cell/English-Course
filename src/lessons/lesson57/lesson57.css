@@ -201,7 +201,7 @@
   color: #26200f;
   box-shadow: 0 8px 20px -14px #000;
 }
-.lesson57 aside nav button[aria-current="step"] span:first-child {
+.lesson57 aside nav button[aria-current="step"] > span:first-child {
   background: rgba(38, 32, 15, 0.16);
   color: #26200f;
 }

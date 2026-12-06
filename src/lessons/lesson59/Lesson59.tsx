@@ -269,7 +269,7 @@ function Cover59({ onStart, onTest }: { onStart: () => void; onTest: () => void 
         </h1>
         <h2>المبني للمجهول المتقدّم مع الأفعال الناقصة والتراكيب المتقدّمة</h2>
         <p>
-          ثمانية أفعال ناقصة، وخمسة تراكيب متقدّمة، وفارق واحد يغيّر كل شيء: <En59>be</En59> للحاضر و
+          ثمانية أفعال ناقصة، وخمسة تراكيب متقدّمة، وفارق واحد يغيّر كل شيء: <En59>be</En59> للحاضر و{" "}
           <En59>have been</En59> للماضي.
         </p>
         <div className="l59-cover-path" aria-hidden>
@@ -311,7 +311,7 @@ function Cover59({ onStart, onTest }: { onStart: () => void; onTest: () => void 
           <span>MUST</span>
           <span>SHOULD</span>
           <span>MAY</span>
-          <b>
+          <b dir="ltr">
             be
             <br />
             + V3

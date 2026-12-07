@@ -103,6 +103,12 @@ async function openLesson(n) {
   M.flushSync(() => r.render(M.React.createElement(M.App)));
   win.dispatchEvent(new win.HashChangeEvent("hashchange"));
   await tick(50);
+  // الدرس يُحمَّل كسولًا داخل LazyLessonHost (React.lazy + Suspense). ننتظر
+  // زوال واجهة التحميل `[data-lesson-loading]` بدل توقيت ثابت — بدون هذا
+  // كان المشي يبدأ قبل تركيب الدرس فيبدو «خطوة واحدة» ثم يتعطل (70/318).
+  for (let i = 0; i < 200 && host.querySelector('[data-lesson-loading="true"]'); i++) {
+    await tick(50);
+  }
   return { host, close: () => { try { M.flushSync(() => r.unmount()); } catch { /* ignore */ } host.remove(); } };
 }
 
@@ -335,7 +341,12 @@ async function unlock(host, value) {
     pw.dispatchEvent(new win.KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
   }
   pw.closest("form")?.dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
-  await tick(50);
+  // بعد الدخول الصحيح يُستبدل حقل البوابة بمحتوى المفتاح؛ في L35 يُحمَّل
+  // المحتوى ديناميكيًا (import "./testKey35") — ننتظر زوال الحقل بدل توقيت ثابت.
+  for (let i = 0; i < 60 && host.querySelector('input[type="password"]'); i++) {
+    await tick(10);
+  }
+  await tick(30);
   return true;
 }
 
@@ -344,7 +355,14 @@ async function openTeacherArea(host) {
   const labels = [/^\s*🧑\u200d🏫/, /منطقة المعلم/, /فضاء المعلم/, /Teacher/i, /المعلم/];
   for (const rx of labels) {
     const b = [...host.querySelectorAll("button")].find((x) => rx.test(x.textContent || "") || rx.test(x.getAttribute("aria-label") || ""));
-    if (b) { click(b); await tick(30); }
+    if (b) {
+      click(b);
+      // L35 يحمّل منطقة المعلم عبر React.lazy — ننتظر ظهور حقل كلمة المرور
+      // (حتى600ms) بدل فحص لحظي واحد بعد النقرة.
+      for (let i = 0; i < 60 && !host.querySelector('input[type="password"]'); i++) {
+        await tick(10);
+      }
+    }
     if (host.querySelector('input[type="password"]')) return true;
   }
   return !!host.querySelector('input[type="password"]');

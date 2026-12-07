@@ -215,7 +215,7 @@ function TabButton({ active, onClick, children, tone = "violet" }: { active: boo
 // أدوات Wh وتفاعليات الشرح
 // ============================================================
 function RecapBlock() {
-  const rows = [
+  const rows: [string, { en: string; ar: string }][] = [
     ["الجملة المثبتة", RECAP_14.affirmative],
     ["النفي", RECAP_14.negative],
     ["السؤال", RECAP_14.yesNo],

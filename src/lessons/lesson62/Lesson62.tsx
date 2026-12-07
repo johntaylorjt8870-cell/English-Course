@@ -29,7 +29,6 @@ import {
   TEST_62,
   type PracticeGroup62,
   type OriginalQuestion62,
-  type ShiftPair62,
 } from "./data";
 import { Attempt62, Btn62, Bubble62, ConversionSteps62, Disclosure62, En62, MapTable62, MemoryProvider62, Mixed62, Scene62, ShiftChip62, StructureMatrix62, TransferPair62, VerbCard62, VerbCompare62, type AttemptItem62 } from "./kit62";
 import { LABS_62, LabConsole62 } from "./labs62";
@@ -215,7 +214,13 @@ function Section1() {
 
       <h3>مقارنة: said vs admitted vs denied</h3>
       {OPENING62.compare.map((pair, i) => (
-        <TransferPair62 key={pair.direct} pair={pair} index={i + 1} whoDirect={SPEAKER_NAMES_62[i]} whoReported="الراوي ينقل" />
+        <TransferPair62
+          key={pair.direct}
+          pair={{ direct: pair.direct, directAr: pair.ar, reported: "", reportedAr: "", note: pair.note }}
+          index={i + 1}
+          whoDirect={SPEAKER_NAMES_62[i]}
+          whoReported="الراوي ينقل"
+        />
       ))}
       <p className="l62-good">لاحظ: الموضوع واحد (أخذ المال)، لكن فعل النقل يغيّر المعنى تماماً.</p>
     </Scene62>
@@ -301,7 +306,11 @@ function Section4() {
       <p className="l62-warn">{ADMIT_DENY62.admit.struct1.note}</p>
 
       <h3>التركيب الثاني: Admit + that + sentence</h3>
-      <TransferPair62 pair={ADMIT_DENY62.admit.struct2.example} whoDirect="المتحدث" whoReported="الراوي ينقل" />
+      <TransferPair62
+        pair={{ direct: "", directAr: "", reported: ADMIT_DENY62.admit.struct2.example.en, reportedAr: ADMIT_DENY62.admit.struct2.example.ar }}
+        whoDirect="المتحدث"
+        whoReported="الراوي ينقل"
+      />
       <p className="l62-note">{ADMIT_DENY62.admit.struct2.note}</p>
 
       <h3>أمثلة إضافية على Admit</h3>
@@ -313,11 +322,21 @@ function Section4() {
       <div className="l62-cols">
         <div className="l62-block">
           <h4>Deny + V-ing</h4>
-          <TransferPair62 pair={ADMIT_DENY62.deny.struct1} whoDirect="المتحدث" whoReported="الراوي" compact />
+          <TransferPair62
+            pair={{ direct: ADMIT_DENY62.deny.struct1.direct, directAr: "", reported: ADMIT_DENY62.deny.struct1.reported, reportedAr: ADMIT_DENY62.deny.struct1.ar }}
+            whoDirect="المتحدث"
+            whoReported="الراوي"
+            compact
+          />
         </div>
         <div className="l62-block">
           <h4>Deny + that + sentence</h4>
-          <TransferPair62 pair={ADMIT_DENY62.deny.struct2.example} whoDirect="المتحدث" whoReported="الراوي" compact />
+          <TransferPair62
+            pair={{ direct: "", directAr: "", reported: ADMIT_DENY62.deny.struct2.example.en, reportedAr: ADMIT_DENY62.deny.struct2.example.ar }}
+            whoDirect="المتحدث"
+            whoReported="الراوي"
+            compact
+          />
         </div>
       </div>
 
@@ -397,7 +416,12 @@ function Section5() {
           {SUGGEST_RECOMMEND62.recommend.struct3.examples.map((ex, i) => (
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
-          <TransferPair62 pair={SUGGEST_RECOMMEND62.recommend.struct4.example} whoDirect="" whoReported="مثال" compact />
+          <TransferPair62
+            pair={{ direct: "", directAr: "", reported: SUGGEST_RECOMMEND62.recommend.struct4.example.en, reportedAr: SUGGEST_RECOMMEND62.recommend.struct4.example.ar }}
+            whoDirect=""
+            whoReported="مثال"
+            compact
+          />
           <p className="l62-note">{SUGGEST_RECOMMEND62.recommend.struct4.note}</p>
         </div>
       </div>
@@ -468,7 +492,11 @@ function Section6() {
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
           <h4>مثال شامل</h4>
-          <TransferPair62 pair={PROMISE_REFUSE_OFFER62.offer.comprehensive} whoDirect="Tom" whoReported="الراوي" />
+          <TransferPair62
+            pair={{ direct: PROMISE_REFUSE_OFFER62.offer.comprehensive.direct, directAr: "", reported: PROMISE_REFUSE_OFFER62.offer.comprehensive.reported, reportedAr: PROMISE_REFUSE_OFFER62.offer.comprehensive.ar }}
+            whoDirect="Tom"
+            whoReported="الراوي"
+          />
         </div>
       </div>
 
@@ -546,7 +574,10 @@ function Section8() {
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
           <h4>Advise + V-ing</h4>
-          <TransferPair62 pair={ADVISE_ENCOURAGE_PERSUADE62.advise.struct2.example} compact />
+          <TransferPair62
+            pair={{ direct: "", directAr: "", reported: ADVISE_ENCOURAGE_PERSUADE62.advise.struct2.example.en, reportedAr: ADVISE_ENCOURAGE_PERSUADE62.advise.struct2.example.ar }}
+            compact
+          />
           <p className="l62-note">{ADVISE_ENCOURAGE_PERSUADE62.advise.struct2.note}</p>
         </div>
 
@@ -643,7 +674,11 @@ function Section10() {
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
           <h4>في الكلام المنقول</h4>
-          <TransferPair62 pair={APOLOGIZE_ACCUSE_COMPLAIN62.apologize.reported} whoDirect="He" whoReported="الراوي" />
+          <TransferPair62
+            pair={{ direct: APOLOGIZE_ACCUSE_COMPLAIN62.apologize.reported.direct, directAr: "", reported: APOLOGIZE_ACCUSE_COMPLAIN62.apologize.reported.reported, reportedAr: APOLOGIZE_ACCUSE_COMPLAIN62.apologize.reported.ar }}
+            whoDirect="He"
+            whoReported="الراوي"
+          />
         </div>
 
         <div className="l62-block">
@@ -653,7 +688,11 @@ function Section10() {
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
           <h4>مثال كامل</h4>
-          <TransferPair62 pair={APOLOGIZE_ACCUSE_COMPLAIN62.accuse.reported} whoDirect="She" whoReported="الراوي" />
+          <TransferPair62
+            pair={{ direct: APOLOGIZE_ACCUSE_COMPLAIN62.accuse.reported.direct, directAr: "", reported: APOLOGIZE_ACCUSE_COMPLAIN62.accuse.reported.reported, reportedAr: APOLOGIZE_ACCUSE_COMPLAIN62.accuse.reported.ar }}
+            whoDirect="She"
+            whoReported="الراوي"
+          />
         </div>
 
         <div className="l62-block">
@@ -700,7 +739,10 @@ function Section11() {
           {EXPLAIN_ANNOUNCE_CLAIM62.announce.struct.examples.map((ex, i) => (
             <TransferPair62 key={i} pair={{ direct: "", directAr: "", reported: ex.en, reportedAr: ex.ar }} compact />
           ))}
-          <TransferPair62 pair={EXPLAIN_ANNOUNCE_CLAIM62.announce.noun.example} compact />
+          <TransferPair62
+            pair={{ direct: "", directAr: "", reported: EXPLAIN_ANNOUNCE_CLAIM62.announce.noun.example.en, reportedAr: EXPLAIN_ANNOUNCE_CLAIM62.announce.noun.example.ar }}
+            compact
+          />
         </div>
 
         <div className="l62-block">

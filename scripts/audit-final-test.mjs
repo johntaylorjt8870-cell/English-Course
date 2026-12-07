@@ -547,6 +547,18 @@ const lesson61SharedAssessment =
   (lesson61Data.match(/\btype:/g) || []).length === 15 && lesson61BankContentOK &&
   lesson61Teacher.includes("FinalTestAnswerKey") && lesson61Teacher.includes("questions={TEST_61}");
 ok(lesson61SharedAssessment, "Lesson 61: shared FinalTest with 15 local questions and teacher answer key");
+// الدرس 62: نفس نمط56–61 (FinalTest مشترك + مفتاح في منطقة المعلم) — يُضاف
+// إلى سلسلة الكشف حتى لا يُعلن «لا اختبار نهائي» والاختبار مرندر فعليًا.
+const lesson62Src = readFileSync(join(root, "src/lessons/lesson62/Lesson62.tsx"), "utf8");
+const lesson62Teacher = readFileSync(join(root, "src/lessons/lesson62/TeacherArea62.tsx"), "utf8");
+const lesson62TestData = readFileSync(join(root, "src/lessons/lesson62/test62.ts"), "utf8");
+const lesson62SharedAssessment =
+  lesson62Src.includes("<FinalTest lesson={62} questions={TEST_62}") &&
+  lesson62Src.includes('from "./data"') &&
+  (lesson62TestData.match(/\btype:/g) || []).length === 15 &&
+  lesson62Teacher.includes("FinalTestAnswerKey") &&
+  lesson62Teacher.includes("questions={TEST_62}");
+ok(lesson62SharedAssessment, "Lesson 62: shared FinalTest with 15 local questions and teacher answer key");
 const lesson53TestData = readFileSync(join(root, "src/lessons/lesson53/testData53.ts"), "utf8");
 const lesson55TestData = readFileSync(join(root, "src/lessons/lesson55/test55.ts"), "utf8");
 const lesson53HasAssessment = (lesson53TestData.match(/(?:choice|text)\(/g) || []).length >= 25;
@@ -558,7 +570,7 @@ ok(appLessons.length >= 46, `كل دروس التطبيق مسجلة (${appLesso
 for (const n of appLessons) {
   const legacy = (m.QUIZZES[n] || []).length >= 12;
   const modern = m.finalTestLessons().includes(n);
-  const dedicated = (n === 36 && lesson36DedicatedAssessment) || (n === 37 && lesson37DedicatedAssessment) || (n === 38 && lesson38DedicatedAssessment) || (n === 39 && lesson39DedicatedAssessment) || (n === 40 && lesson40DedicatedAssessment) || (n === 41 && lesson41DedicatedAssessment) || (n === 42 && lesson42DedicatedAssessment) || (n === 43 && lesson43DedicatedAssessment) || (n === 44 && lesson44DedicatedAssessment) || (n === 45 && lesson45DedicatedAssessment) || (n === 46 && lesson46DedicatedAssessment) || (n === 47 && lesson47DedicatedAssessment) || (n === 48 && lesson48DedicatedAssessment) || (n === 49 && lesson49DedicatedAssessment) || (n === 50 && lesson50DedicatedAssessment) || (n === 51 && lesson51DedicatedAssessment) || (n === 52 && lesson52DedicatedAssessment) || (n === 53 && lesson53HasAssessment) || (n === 54 && lesson54DedicatedAssessment) || (n === 55 && lesson55HasAssessment) || (n === 56 && lesson56SharedAssessment) || (n === 57 && lesson57SharedAssessment) || (n === 58 && lesson58SharedAssessment) || (n === 59 && lesson59SharedAssessment) || (n === 60 && lesson60SharedAssessment) || (n === 61 && lesson61SharedAssessment);
+  const dedicated = (n === 36 && lesson36DedicatedAssessment) || (n === 37 && lesson37DedicatedAssessment) || (n === 38 && lesson38DedicatedAssessment) || (n === 39 && lesson39DedicatedAssessment) || (n === 40 && lesson40DedicatedAssessment) || (n === 41 && lesson41DedicatedAssessment) || (n === 42 && lesson42DedicatedAssessment) || (n === 43 && lesson43DedicatedAssessment) || (n === 44 && lesson44DedicatedAssessment) || (n === 45 && lesson45DedicatedAssessment) || (n === 46 && lesson46DedicatedAssessment) || (n === 47 && lesson47DedicatedAssessment) || (n === 48 && lesson48DedicatedAssessment) || (n === 49 && lesson49DedicatedAssessment) || (n === 50 && lesson50DedicatedAssessment) || (n === 51 && lesson51DedicatedAssessment) || (n === 52 && lesson52DedicatedAssessment) || (n === 53 && lesson53HasAssessment) || (n === 54 && lesson54DedicatedAssessment) || (n === 55 && lesson55HasAssessment) || (n === 56 && lesson56SharedAssessment) || (n === 57 && lesson57SharedAssessment) || (n === 58 && lesson58SharedAssessment) || (n === 59 && lesson59SharedAssessment) || (n === 60 && lesson60SharedAssessment) || (n === 61 && lesson61SharedAssessment) || (n === 62 && lesson62SharedAssessment);
   ok(legacy || modern || dedicated, `الدرس ${n}: له اختبار نهائي (قديم أو جديد أو Master Test مستقل)`);
 }
 
@@ -769,8 +781,14 @@ for (const n of LESSON_IDS) {
 // ---------------- 4) منطقة المعلم: المفتاح بكلمة المرور ----------------
 async function unlockTeacher(host) {
   const t = byText(host, "المعلم") || byText(host, "🧑‍🏫") || byText(host, "المعلّم");
-  if (t) { click(t); await tick(15); }
-  const pw = host.querySelector('input[type="password"]');
+  if (t) click(t);
+  // L35 يحمّل منطقة المعلم عبر React.lazy — ننتظر ظهور حقل كلمة المرور
+  // بدل فحص لحظي واحد (وإلا فشلت البوابة رغم سلامة التطبيق).
+  let pw = null;
+  for (let i = 0; i < 60 && !pw; i++) {
+    await tick(10);
+    pw = host.querySelector('input[type="password"]');
+  }
   if (!pw) return false;
   setNativeValue(pw, "somer173");
   await tick(2);
@@ -801,7 +819,12 @@ for (const n of LESSON_IDS) {
   }
   const unlocked = await unlockTeacher(host);
   ok(unlocked, `L${n}: بوابة كلمة المرور موجودة`);
-  const keyItems = [...host.querySelectorAll("[data-ft-key-item]")];
+  // المفتاح قد يتأخر قليلًا (منطقة المعلم/المفتاح تُحمّلان ديناميكيًا في L35)
+  let keyItems = [];
+  for (let i = 0; i < 60 && keyItems.length === 0; i++) {
+    await tick(10);
+    keyItems = [...host.querySelectorAll("[data-ft-key-item]")];
+  }
   ok(keyItems.length === m.finalTestFor(n).length, `L${n}: مفتاح الإجابات يعرض كل الأسئلة (${keyItems.length})`);
   const keySection = host.querySelector("[data-ft-key]");
   const keyText = plain(keySection ? keySection.innerHTML : "");

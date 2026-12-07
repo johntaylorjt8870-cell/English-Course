@@ -6,7 +6,7 @@
 // ============================================================
 
 export type Line62 = { en: string; ar: string };
-export type ShiftPair62 = { direct: string; directAr: string; reported: string; reportedAr: string; note?: string };
+export type ShiftPair62 = { direct: string; directAr: string; reported: string; reportedAr: string; note?: string; changes?: Change62[] };
 export type ChangeKind62 = "verb" | "tense" | "pronoun" | "time" | "place" | "modal" | "form" | "prep";
 export type Change62 = { from: string; to: string; kind: ChangeKind62; note?: string };
 
@@ -26,7 +26,7 @@ export const OPENING62 = {
     { direct: "He said that he had taken the money.", ar: "قال إنه أخذ المال.", note: "نقل محايد" },
     { direct: "He admitted taking the money.", ar: "اعترف بأنه أخذ المال.", note: "اعتراف" },
     { direct: "He denied taking the money.", ar: "أنكر أنه أخذ المال.", note: "إنكار" },
-  ] as ShiftPair62[],
+  ],
   goals: [
     "تعلم اختيار فعل النقل المناسب لكل موقف.",
     "معرفة التركيب الصحيح الذي يأتي بعد كل فعل.",
@@ -946,6 +946,12 @@ export type PracticeItem62 = {
   why: string;
   ar?: string;
   accept?: string[];
+  /** إجابة بديلة مقبولة (تُعرض في واجهة المعلم وتُقبل عند التصحيح) */
+  alt?: string;
+  /** الجملة كاملة للفجوة (يعرضها المعلم بديلًا عن الإجابة المختصرة) */
+  full?: string;
+  /** صيغة عرض اختيارية للإجابة في واجهة المعلم */
+  displayAnswer?: string;
 };
 
 export type PracticeGroup62 = { id: string; title: string; instruction: string; items: PracticeItem62[] };
@@ -1092,6 +1098,10 @@ export type OriginalQuestion62 = {
   answer: string;
   why: string;
   ar?: string;
+  /** إجابة بديلة مقبولة (تُعرض في واجهة المعلم وتُقبل عند التصحيح) */
+  alt?: string;
+  /** صيغة عرض اختيارية للإجابة في واجهة المعلم */
+  displayAnswer?: string;
 };
 
 export const ORIGINAL_TEST_62: OriginalQuestion62[] = [

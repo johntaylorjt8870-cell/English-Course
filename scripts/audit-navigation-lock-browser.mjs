@@ -62,7 +62,9 @@ const LESSONS = [
   { lesson: 31, hash: "#/lesson/31", waitSelector: ".lesson31", stepAdvanceFirst: false },
   { lesson: 1, hash: "#/lesson/1", waitSelector: "#l1-main, main", stepAdvanceFirst: false },
   { lesson: 2, hash: "#/lesson/2", waitSelector: "footer", stepAdvanceFirst: false },
-  { lesson: 44, hash: "#/lesson/44", waitSelector: ".lesson44 .stepNav44", stepAdvanceFirst: true },
+  // الدرس 44 انتقل إلى Lesson1Shell (جذر `obligation44`) — لم تعد существуют
+  // أزرار الغلاف `heroActions44` ولا شريط `stepNav44` القديم؛ التقدّم غير مطلوب.
+  { lesson: 44, hash: "#/lesson/44", waitSelector: ".obligation44", stepAdvanceFirst: false },
 ];
 
 let checks = 0;
@@ -239,6 +241,18 @@ try {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${baseUrl}${item.hash}`, { waitUntil: "domcontentloaded" });
       await page.locator(item.waitSelector).first().waitFor({ timeout: 20000 });
+      // انتظار صريح لما يُقاس فعلًا (قفل الموقع + زر التالي) بدل توقيت ثابت —
+      // رصدنا أن footer قد يظهر قبل أزراره بوقت يتجاوز 150ms (L2).
+      await page
+        .locator("[data-site-lock-button='true']")
+        .first()
+        .waitFor({ timeout: 20000 })
+        .catch(() => {});
+      await page
+        .getByRole("button", { name: /التالي|الخطوة التالية/ })
+        .first()
+        .waitFor({ timeout: 20000 })
+        .catch(() => {});
       await page.waitForTimeout(150);
 
       if (item.stepAdvanceFirst) {
@@ -316,7 +330,11 @@ try {
           return !!topEl && (topEl === el || el.contains(topEl) || topEl.contains(el));
         };
 
-        const drawerBtn = document.querySelector("div.fixed.bottom-3.left-3 button");
+        // L34 يستخدم FAB مخصص `l34-fab`؛ أما L35 (Lesson1Shell) فيستخدم زر
+        // قائمة الفهرس في الرأس `aria-label="فهرس الدرس"` — كلاهما "درج الخطوات".
+        const drawerBtn =
+          document.querySelector("div.fixed.bottom-3.left-3 button") ||
+          document.querySelector('button[aria-label="فهرس الدرس"]');
         const lockBtns = [...document.querySelectorAll("[data-site-lock-button='true']")].filter(isVisible);
         const lockBtn = lockBtns[0] || null;
         const nextBtn = [...document.querySelectorAll("button")].filter(
@@ -388,12 +406,16 @@ try {
     { lesson: 33, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
     { lesson: 34, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
     { lesson: 35, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
-    { lesson: 36, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
+    // L36: أزرار المناطق الحقيقية = "خطوات الدرس" / "منطقة الاختبار" / "منطقة المعلم"
+    // (لا يوجد زر "منطقة الطالب" — AREA_LABEL_36).
+    { lesson: 36, tabs: ["منطقة الاختبار", "منطقة المعلم", "خطوات الدرس"] },
     { lesson: 37, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
     { lesson: 38, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
     { lesson: 39, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
     { lesson: 40, tabs: ["منطقة الاختبار", "مساحة المعلم", "منطقة الطالب"] },
-    { lesson: 41, tabs: ["الاختبار", "المعلم", "التعلّم"] },
+    // L41: درس قائم على الشرائح/المحطات بلا تبويبات مناطق — التنقل يتم عبر
+    // أزرار المحطات في السكة (الإتقان = شرائح الاختبار، الانطلاق = العودة للبداية).
+    { lesson: 41, tabs: ["الإتقان", "الانطلاق"] },
     { lesson: 44, tabs: ["الاختبار", "المعلم", "التعلّم"] },
   ];
 

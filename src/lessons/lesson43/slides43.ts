@@ -45,7 +45,6 @@ export type Slide43 = {
   range?: [number, number];
   lab?: LabKey43;
   labPart?: 1 | 2 | 3 | 4;
-  labPart?: 1 | 2 | 3 | 4;
   practice?: number;
   items?: [number, number];
   readingPart?: "passage-1" | "passage-2";
@@ -124,7 +123,7 @@ slides.push(lesson("may-2", 1, "may", "MAY في السؤال والنفي", [11,
 slides.push(lesson("may-3", 11, "may", "اختيار الفهم: MAY أم MIGHT", [0, 12], { badge: "MAY · CHECK", tone: "sky", mascot: "🩹" }));
 for (let builderPart = 1; builderPart <= 4; builderPart += 1) {
   slides.push({
-    ...lab(builderPart === 1 ? "lab-may-builder" : `lab-may-builder-${builderPart}`, 3, "may", "builder", builderPart),
+    ...lab(builderPart === 1 ? "lab-may-builder" : `lab-may-builder-${builderPart}`, 3, "may", "builder"),
     labPart: builderPart as 1 | 2 | 3 | 4,
     title: builderPart === 1 ? "باني الجملة" : `باني الجملة ${builderPart}`,
     badge: `LAB 02 · SENTENCE BUILDER ${builderPart}/4`,
@@ -132,40 +131,40 @@ for (let builderPart = 1; builderPart <= 4; builderPart += 1) {
 }
 slides.push(lesson("may-4", 2, "may", "ما الذي يمكن أن يحدث", [0, 12], { badge: "§2 · THREE SENTENCES", mascot: "🌥️", tone: "sky" }));
 slides.push(lesson("may-5", 2, "may", "الفعل الناقص بعد MAY", [13, 14], { badge: "§2 · BROKEN RULE", mascot: "📐", tone: "sky" }));
-slides.push(lab("lab-may-spectrum", 2, "may", "spectrum", 1));
+slides.push(lab("lab-may-spectrum", 2, "may", "spectrum"));
 slides.push(lesson("may-6", 3, "may", "أمثلة إضافية على MAY", [0, 11], { badge: "§3 · EXAMPLES", mascot: "🗂️" }));
 slides.push(lesson("may-7", 3, "may", "بناء MAY + V1", [12, 19], { badge: "§3 · FORM", tone: "violet", mascot: "🧱" }));
 slides.push(lesson("may-8", 4, "may", "صياغة MAY مع الفاعل", [0, 9], { badge: "§4 · SUBJECT MATCH", mascot: "🔤" }));
-slides.push(lab("lab-may-form", 4, "may", "form", 1));
+slides.push(lab("lab-may-form", 4, "may", "form"));
 
 // ============================================================
 // المحطة 2 — MIGHT (§§5–11)
 // ============================================================
 slides.push(lesson("might-1", 5, "might", "MAY أم MIGHT في الحديث اليومي", [0, 12], { badge: "§5 · THE QUESTION", tone: "violet", mascot: "🎛️" }));
 slides.push(lesson("might-2", 5, "might", "MAY أم MIGHT: كلتاهما صحيحتان", [13, 19], { badge: "§5 · BOTH ARE CORRECT", mascot: "✅", tone: "emerald" }));
-slides.push(lab("lab-might-dial", 5, "might", "dial", 1));
+slides.push(lab("lab-might-dial", 5, "might", "dial"));
 slides.push(lesson("might-3", 6, "might", "التحفظ ودرجة الاحتمال", [0, 11], { badge: "§6 · RESERVE", mascot: "🌡️", tone: "sky" }));
 slides.push(lesson("might-4", 6, "might", "لا توجد نسب مئوية ثابتة", [12, 14], { badge: "§6 · NO FIXED PERCENTAGE", tone: "orange", mascot: "🚫" }));
 slides.push(lesson("might-5", 7, "might", "MAY BE مقابل قد", [0, 8], { badge: "§7 · MAY + BE", mascot: "🔗" }));
 slides.push(lesson("might-6", 7, "might", "MAY + BE في الأسئلة", [9, 13], { badge: "§7 · ASK", mascot: "❓" }));
-slides.push(lab("lab-might-maybe-composer", 7, "might", "maybeComposer", 1));
+slides.push(lab("lab-might-maybe-composer", 7, "might", "maybeComposer"));
 slides.push(lesson("might-7", 8, "might", "MAY أو MIGHT في النفي", [0, 9], { badge: "§8 · NEGATIVE FORMS", mascot: "🚫" }));
 slides.push(lesson("might-8", 8, "might", "MAY NOT مقابل MIGHT NOT", [10, 16], { badge: "§8 · COMPARISON", mascot: "⚖️" }));
 slides.push(lesson("might-9", 9, "might", "الجملة السلبية الكاملة", [0, 10], { badge: "§9 · FULL NEGATIVE", mascot: "📐" }));
 slides.push(lesson("might-10", 9, "might", "MAY NOT وMIGHT NOT في الاستفهام", [11, 11], { badge: "§9 · QUESTION", mascot: "❓" }));
 slides.push(lesson("might-11", 10, "might", "هل يمكن تبديلهما دائمًا؟", [0, 9], { badge: "§10 · SWAPPING", mascot: "🔁", tone: "sky" }));
 slides.push(lesson("might-12", 10, "might", "السياق الذي يحدد الاختيار", [10, 16], { badge: "§10 · CONTEXT", mascot: "🔍" }));
-slides.push(lab("lab-might-swap", 11, "might", "swap", 1));
+slides.push(lab("lab-might-swap", 11, "might", "swap"));
 
 // ============================================================
 // المحطة 3 — النفي (§§12–14)
 // ============================================================
 slides.push(lesson("negation-1", 12, "negation", "MAY NOT في النفي", [0, 10], { badge: "§12 · NEGATION", mascot: "🚫", tone: "violet" }));
 slides.push(lesson("negation-2", 12, "negation", "MAY NOT مع الاحتمال", [11, 16], { badge: "§12 · PROBABILITY", mascot: "🌥️" }));
-slides.push(lab("lab-negation", 13, "negation", "negation", 1));
+slides.push(lab("lab-negation", 13, "negation", "negation"));
 slides.push(lesson("negation-3", 13, "negation", "MAY NOT مقابل المنع", [0, 12], { badge: "§13 · PROHIBITION", mascot: "⛔", tone: "orange" }));
 slides.push(lesson("negation-4", 13, "negation", "MAY NOT أم MUST NOT", [13, 19], { badge: "§13 · THE TEST", mascot: "⚖️", tone: "orange" }));
-slides.push(lab("lab-mustnot", 14, "negation", "mustnot", 1));
+slides.push(lab("lab-mustnot", 14, "negation", "mustnot"));
 slides.push(lesson("negation-5", 14, "negation", "MUST NOT للمنع القاطع", [0, 9], { badge: "§14 · MUST NOT", mascot: "🚷", tone: "emerald" }));
 
 // ============================================================
@@ -173,17 +172,17 @@ slides.push(lesson("negation-5", 14, "negation", "MUST NOT للمنع القاط
 // ============================================================
 slides.push(lesson("permission-1", 15, "permission", "MAY I — طلب الإذن", [0, 9], { badge: "§15 · ASK", mascot: "🚪", tone: "violet" }));
 slides.push(lesson("permission-2", 15, "permission", "الطبقات الأربع لطلب الإذن", [10, 19], { badge: "§15 · FOUR FORMS", mascot: "🪜", tone: "violet" }));
-slides.push(lab("lab-permission", 15, "permission", "permission", 1));
+slides.push(lab("lab-permission", 15, "permission", "permission"));
 slides.push(lesson("permission-3", 16, "permission", "MIGHT I — الرسمية والقدم", [0, 9], { badge: "§16 · MIGHT I", mascot: "🎩", tone: "sky" }));
 slides.push(lesson("permission-4", 16, "permission", "نعم MAY ولا نعم MIGHT", [10, 16], { badge: "§16 · GIVING PERMISSION", mascot: "✅", tone: "emerald" }));
-slides.push(lab("lab-permission-scenarios", 17, "permission", "permissionScenarios", 1));
+slides.push(lab("lab-permission-scenarios", 17, "permission", "permissionScenarios"));
 
 // ============================================================
 // المحطة 5 — MAYBE وMAY BE (§§18–19)
 // ============================================================
 slides.push(lesson("maybe-1", 18, "maybe", "MAYBE كلمة واحدة", [0, 9], { badge: "§18 · ADVERB", mascot: "🔎", tone: "violet" }));
 slides.push(lesson("maybe-2", 18, "maybe", "may be كلمتان", [10, 16], { badge: "§18 · MODAL + BE", mascot: "🔗", tone: "violet" }));
-slides.push(lab("lab-maybe", 18, "maybe", "maybe", 1));
+slides.push(lab("lab-maybe", 18, "maybe", "maybe"));
 slides.push(lesson("maybe-3", 18, "maybe", "الترتيب في الجملة", [17, 20], { badge: "§18 · ORDER", mascot: "🧩" }));
 slides.push(lesson("maybe-4", 19, "maybe", "MAYBE في السؤال والجواب", [0, 9], { badge: "§19 · QUESTION", mascot: "❓" }));
 slides.push(lesson("maybe-5", 19, "maybe", "الأخطاء الشائعة", [10, 15], { badge: "§19 · COMMON MISTAKE", mascot: "🩹", tone: "orange" }));
@@ -193,7 +192,7 @@ slides.push(lesson("maybe-5", 19, "maybe", "الأخطاء الشائعة", [10,
 // ============================================================
 slides.push(lesson("past-1", 20, "past", "MAY HAVE — احتمال الماضي", [0, 13], { badge: "§20 · MAY HAVE + V3", mascot: "⏳", tone: "violet" }));
 slides.push(lesson("past-2", 20, "past", "السؤال والنفي", [14, 18], { badge: "§20 · FORM", mascot: "📐" }));
-slides.push(lab("lab-past", 20, "past", "past", 1));
+slides.push(lab("lab-past", 20, "past", "past"));
 slides.push(lesson("past-3", 21, "past", "MIGHT HAVE وMAY HAVE", [0, 10], { badge: "§21 · MIGHT HAVE", mascot: "🌥️" }));
 slides.push(lesson("past-4", 21, "past", "السياقات الماضية", [11, 14], { badge: "§21 · CONTEXT", mascot: "🔍" }));
 slides.push(lesson("past-5", 22, "past", "الاستخدامات المتقدمة", [0, 11], { badge: "§22 · ADVANCED", mascot: "🧠", tone: "sky" }));
@@ -206,10 +205,10 @@ slides.push(lesson("past-8", 23, "past", "أمثلة وتحليل", [10, 16], { 
 // ============================================================
 slides.push(lesson("four-1", 24, "four", "المصفوفة الكاملة", [0, 14], { badge: "§24 · FULL MATRIX", mascot: "🧭", tone: "violet" }));
 slides.push(lesson("four-2", 24, "four", "MAY وMIGHT في المصفوفة", [15, 17], { badge: "§24 · MAY & MIGHT", mascot: "🌈", tone: "violet" }));
-slides.push(lab("lab-matrix", 24, "four", "matrix", 1));
+slides.push(lab("lab-matrix", 24, "four", "matrix"));
 slides.push(lesson("four-3", 25, "four", "دليل القرار", [0, 11], { badge: "§25 · DECISION", mascot: "🧠", tone: "sky" }));
 slides.push(lesson("four-4", 25, "four", "الاختيار بين الأفعال الأربعة", [12, 18], { badge: "§25 · CHOICE", mascot: "🎯", tone: "sky" }));
-slides.push(lab("lab-decision", 25, "four", "decision", 1));
+slides.push(lab("lab-decision", 25, "four", "decision"));
 
 // ============================================================
 // المحطة 8 — الحوار الشامل (§§26–31)
@@ -218,7 +217,7 @@ slides.push(lesson("dialogue-1", 26, "dialogue", "حوار شامل: The Missing
 slides.push(lesson("dialogue-2", 26, "dialogue", "تحليل الحوار 1", [10, 17], { badge: "§26 · ANALYSIS 1", mascot: "🔎", tone: "sky" }));
 slides.push(lesson("dialogue-3", 26, "dialogue", "تحليل الحوار 2", [18, 24], { badge: "§26 · ANALYSIS 2", mascot: "🔎", tone: "sky" }));
 slides.push(lesson("dialogue-4", 26, "dialogue", "تحليل الحوار 3", [25, 32], { badge: "§26 · ANALYSIS 3", mascot: "🔎", tone: "sky" }));
-slides.push(lab("lab-detective", 26, "dialogue", "detective", 1));
+slides.push(lab("lab-detective", 26, "dialogue", "detective"));
 slides.push(lesson("dialogue-5", 27, "dialogue", "التطبيق: MAY أو MIGHT", [0, 14], { badge: "§27 · CHOOSE", mascot: "🎯", tone: "violet" }));
 slides.push({
   id: "practice-27", section: 27, station: "dialogue", kind: "practice", practice: 27, items: [1, 3],

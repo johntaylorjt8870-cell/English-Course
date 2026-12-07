@@ -91,7 +91,7 @@ function SentenceCard({ parts, ar, note, q }: { parts: Part6[]; ar: string; note
   );
 }
 
-function Frame({ mascot, step, badge, title, lead, children, tip }: { mascot: string; step?: string; badge?: string; title: React.ReactNode; lead?: React.ReactNode; children: React.ReactNode; tip?: string }) {
+function Frame({ mascot, step, badge, title, lead, children, tip }: { mascot: string; step?: string; badge?: string; title: string; lead?: string; children: React.ReactNode; tip?: string }) {
   return (
     <section className="relative rounded-[1.75rem] border-2 border-slate-900/[0.05] bg-white p-6 shadow-[0_14px_44px_-20px_rgba(13,148,136,0.3)] md:p-9">
       <div className="pointer-events-none absolute -left-2 top-4 select-none text-4xl anim-drift md:text-5xl" aria-hidden>

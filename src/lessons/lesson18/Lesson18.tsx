@@ -1218,7 +1218,7 @@ function RuleDetector() {
 // ============================================================
 function FamilyBoard() {
   const [open, setOpen] = useState<Set<number>>(new Set());
-  const cards = [
+  const cards: { en: string; tag?: string; reveal?: string }[] = [
     { en: "one child", tag: "1" },
     { en: "two children", tag: "2+" },
     ...FAMILIES_18.family.slice(2).map((t, i) => ({ en: t, reveal: FAMILIES_18.familyReveal[i] })),
@@ -1397,7 +1397,18 @@ function WasWereBoard() {
 // ============================================================
 function PresentSimpleBoard() {
   const [mode, setMode] = useState<"boy" | "boys">("boy");
-  const cur = mode === "boy" ? PRESENT_18.singular : PRESENT_18.plural;
+  // cur دائمًا singular عند "boy" وplural عند "boys"؛ الحقول الاختيارية وُجدت
+  // في الجمع فقط (andNot/notVerb) لذا تُصرَّح هنا لتبقى القراءة موثّقة بنوعها.
+  const cur: {
+    label: string;
+    sentence: string;
+    because: string;
+    because1: string;
+    so: string;
+    verb: string;
+    andNot?: string;
+    notVerb?: string;
+  } = mode === "boy" ? PRESENT_18.singular : PRESENT_18.plural;
   const both = [
     { key: "boy" as const, data: PRESENT_18.singular, pron: "He", demo: "He plays" },
     { key: "boys" as const, data: PRESENT_18.plural, pron: "They", demo: "They play" },

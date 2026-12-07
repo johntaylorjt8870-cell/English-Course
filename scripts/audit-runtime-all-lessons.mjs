@@ -114,16 +114,10 @@ const CATEGORY = {
   INFRASTRUCTURE: "infrastructure",
 };
 
-// إخفاقات خط الأساس المعروفة والمُوثّقة قبل هذا العمل. تُحفظ منفصلة ولا تُخفى؛
-// إن ظهر أحدها يُصنَّف `preexisting` صراحة في التقرير.
-const KNOWN_PREEXISTING = [
-  {
-    id: "nav-lock-browser-lesson44-selector",
-    pattern: /\.lesson44|stepNav44/,
-    note:
-      "audit:navigation-lock-browser ينتظر المحدد `.lesson44 .stepNav44` غير الموجود في المصدر (الدرس 44 يستخدم obligation44 وLesson1Shell). موثّق في src/lessons/lesson55/coverage.md.",
-  },
-];
+// لا توجد إخفاقات موروثة معروفة حاليًا: أُصلح محدد الدرس 44 القديم
+// (`.lesson44 .stepNav44`) في scripts/audit-navigation-lock-browser.mjs ليستخدم
+// جذر Lesson1Shell `.obligation44`.
+const KNOWN_PREEXISTING = [];
 
 // ------------------------------------------------------------
 // 3) خادم ملفات ثابت لـ dist

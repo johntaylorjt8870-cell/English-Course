@@ -98,8 +98,8 @@
 
 /* السكة الجانبية: بيضاء كما في الدرس 41 */
 .lesson32 .l32-rail {
-  background: rgba(255, 255, 255, 0.92);
-  border-inline-start: 1px solid var(--l32-line);
+  background: rgba(255, 255, 255, 0.8);
+  border-inline-end: 1px solid var(--l32-line);
   backdrop-filter: blur(8px);
 }
 .lesson32 .l32-rail-head {
@@ -114,7 +114,7 @@
   transition: background-color 0.15s ease;
 }
 .lesson32 .l32-rail-group[aria-current="true"] {
-  background: #f5f3ff;
+  background: transparent;
 }
 .lesson32 .l32-rail-group-name {
   color: var(--l32-ink-mute) !important;
@@ -128,9 +128,9 @@
   background: var(--l32-line-soft);
 }
 .lesson32 .l32-rail-step[aria-current="step"] {
-  background: var(--l32-indigo);
+  background: #0f172a;
   color: #fff;
-  box-shadow: 0 6px 16px -8px rgba(67, 56, 202, 0.8);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 .lesson32 .l32-rail-step[aria-current="step"] .font-en {
   color: #fff;
@@ -141,9 +141,7 @@
 
 /* الرأس المضغوط */
 .lesson32 .l32-header {
-  background: rgba(255, 255, 255, 0.86);
-  border-bottom: 1px solid var(--l32-line);
-  backdrop-filter: blur(10px);
+  background: transparent;
 }
 
 /* ---------- البطاقات ---------- */
@@ -374,7 +372,7 @@
   background: #e2e8f0;
 }
 .lesson32 .l32-progress-fill {
-  background: linear-gradient(90deg, #06b6d4 0%, #6366f1 55%, #10b981 100%);
+  background: linear-gradient(to left, #0ea5e9 0%, #fb923c 50%, #10b981 100%);
 }
 
 /* ---------- رحلة الأقسام (شريط أعلى الصفحة) ---------- */

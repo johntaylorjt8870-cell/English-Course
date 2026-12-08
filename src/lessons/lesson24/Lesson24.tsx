@@ -1756,11 +1756,11 @@ export default function Lesson24({ onExit }: Props) {
   const progress = ((active + 1) / total) * 100;
 
   return (
-    <div dir="rtl" className="font-body relative flex h-screen flex-col overflow-hidden bg-[#eef2fa] text-slate-800">
+    <div dir="rtl" className="font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800">
       <Signature />
       <div className="relative flex min-h-0 flex-1">
         <SignatureGhost />
-        <div className="relative z-10 hidden w-72 shrink-0 border-l border-cyan-100 bg-white/85 backdrop-blur lg:block">
+        <div className="relative z-10 hidden w-72 shrink-0 border-l border-slate-200 bg-white/80 backdrop-blur lg:block">
           <Rail active={active} setActive={setActive} onExit={onExit} />
         </div>
         <div className="relative z-10 flex min-w-0 flex-1 flex-col">
@@ -1780,9 +1780,9 @@ export default function Lesson24({ onExit }: Props) {
                   <LatinRuns text={step.title} />
                 </span>
               </div>
-              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-cyan-100/70">
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-cyan-700 via-sky-500 to-amber-400 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-l from-sky-500 via-orange-400 to-emerald-500 transition-all duration-500"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -1818,7 +1818,7 @@ export default function Lesson24({ onExit }: Props) {
                 type="button"
                 onClick={navigation.next}
                 disabled={active === total - 1}
-                className="rounded-full bg-cyan-700 px-5 py-2 text-sm font-bold text-white shadow transition enabled:hover:bg-cyan-800 disabled:opacity-30"
+                className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow transition enabled:hover:bg-slate-700 disabled:opacity-30"
               >
                 التالي ←
               </button>

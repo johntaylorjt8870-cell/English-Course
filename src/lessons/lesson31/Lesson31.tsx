@@ -4908,7 +4908,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
   );
 
   return (
-    <div className="lesson31 style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#eef7f6] text-slate-800" data-lesson="31">
+    <div className="lesson31 style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800" data-lesson="31">
       {/* الإسناد المشترك — مرة واحدة في أعلى الصفحة */}
       <Signature />
 
@@ -4916,7 +4916,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
         <SignatureGhost />
 
         {/* الفهرس الجانبي — سطح المكتب */}
-        <aside aria-label="مسار الدرس" className="l31-desktop-rail relative z-10 hidden w-72 shrink-0 border-l border-teal-100 bg-white/85 backdrop-blur lg:flex">
+        <aside aria-label="مسار الدرس" className="l31-desktop-rail relative z-10 hidden w-72 shrink-0 border-l border-slate-200 bg-white/80 backdrop-blur lg:flex">
           {rail()}
         </aside>
 
@@ -4949,10 +4949,10 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
                     aria-valuemax={SLIDE_COUNT}
                     aria-valuenow={slide.no}
                     aria-valuetext={`الخطوة ${slide.no} من ${SLIDE_COUNT}`}
-                    className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
+                    className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
                   >
                     <div
-                      className="h-full rounded-full bg-gradient-to-l from-teal-600 via-cyan-500 to-amber-400 transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-l from-sky-500 via-orange-400 to-emerald-500 transition-all duration-500"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -5050,7 +5050,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
                   type="button"
                   onClick={() => goSlide(index + 1)}
                   disabled={index === SLIDE_COUNT - 1}
-                  className="rounded-full bg-teal-700 px-5 py-2 text-sm font-bold text-white shadow transition enabled:hover:bg-teal-800 disabled:opacity-30"
+                  className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow transition enabled:hover:bg-slate-700 disabled:opacity-30"
                 >
                   التالي ←
                 </button>

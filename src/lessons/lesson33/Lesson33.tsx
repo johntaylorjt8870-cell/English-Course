@@ -764,9 +764,9 @@ export default function Lesson33({ onExit }: { onExit?: () => void }) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={progress}
-                    className="hidden h-2 w-24 overflow-hidden rounded-full bg-slate-200 sm:block xl:w-40"
+                    className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-slate-200 sm:block xl:w-40"
                   >
-                    <div className="h-full rounded-full bg-gradient-to-l from-sky-500 via-amber-400 to-emerald-500 transition-all" style={{ width: `${progress}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-l from-sky-500 via-orange-400 to-emerald-500 transition-all" style={{ width: `${progress}%` }} />
                   </div>
                 </div>
               )}

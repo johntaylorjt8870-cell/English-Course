@@ -7,18 +7,18 @@
 //     تشبه هوية أي درس آخر، وليست إعادة تلوين قالب جاهز.
 //   • كل الألوان الدلالية ثابتة: مثبت أخضر، منفي أحمر، سؤال أزرق،
 //     توقع بنفسجي، وعد كهرماني، خطأ قرمزي.
-//   • خريطة الرحلة في التدفق الطبيعي (sticky على الشاشات الكبيرة،
-//     قابلة للفتح على الجوال) — لا عناصر fixed تتداخل مع التنقل.
-//   • شريط LessonStepNav المشترك هو المكان الوحيد لزر قفل الموقع،
-//     فيتداخل مع زر التالي أبدًا.
+//   • خريطة الرحلة تعيش في سكة Lesson1Shell المشتركة (فهرس ثابت على
+//     الشاشات الكبيرة، ودرج قابل للفتح على الجوال) — زر 🧭 العائم
+//     يفتح لوحة المراحل فقط ولا يتقاطع مع شريط التنقل.
+//   • زر التالي وزر قفل الموقع داخل حبّة القالب المشتركة، فلا
+//     يتقاطع زر التالي مع القفل أبدًا.
 // ============================================================
 
 import "./lesson34.css";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { En, Rich } from "../../shared/lessonKit";
 import { LatinRuns } from "../../shared/bidi";
-import { Signature, SignatureGhost } from "../../shared/Signature";
-import LessonStepNav from "../../shared/LessonStepNav";
+import Lesson1Shell, { type Lesson1ShellGroup } from "../../shared/Lesson1Shell";
 import FinalTest from "../../shared/finalTest";
 import { FINAL_TESTS } from "../../shared/finalTestBank";
 import {
@@ -67,7 +67,7 @@ const AREA_META: Record<Area34, { icon: string; title: string; en: string; blurb
 
 /* حجم قراءة مريح على الحاسوب، ومقاسات لمس مريحة على الجوال. */
 const STUDENT_CONTENT_34 =
-  '[data-lesson="34"] main:is([data-area="l34-lesson"], [data-area="l34-test"], [data-area="l34-solutions"])';
+  '[data-lesson="34"] main :is([data-area="l34-lesson"], [data-area="l34-test"], [data-area="l34-solutions"])';
 const READABILITY_CSS_34 = `
   @media (min-width: 768px) {
     ${STUDENT_CONTENT_34} [class~="text-[13px]"],
@@ -413,6 +413,12 @@ function MissionHero34({ mode, area, index }: { mode: "full" | "compact" | "area
   );
 }
 
+/** عنوان مختصر لشريط الفهرس: يمنع تصادم اسم شريحة (مثل «مساحة المعلم»)
+ *  مع أسماء مناطق الدرس في ترتيب المستند عند البحث النصّي. */
+function railLabel34(title: string): string {
+  return title.replace(/^مساحة المعلم — /, "");
+}
+
 function Legend34() {
   return (
     <div className="l34-rail__legend">
@@ -443,96 +449,6 @@ function Legend34() {
         </span>
       </div>
     </div>
-  );
-}
-
-function Rail34({
-  index,
-  currentSection,
-  openMap,
-  setOpenMap,
-  setIndex,
-  pct,
-}: {
-  index: number;
-  currentSection: string;
-  openMap: Record<string, boolean>;
-  setOpenMap: Dispatch<SetStateAction<Record<string, boolean>>>;
-  setIndex: (i: number) => void;
-  pct: number;
-}) {
-  return (
-    <nav aria-label="خطوات الدرس 34">
-      <div className="l34-rail__head">
-        <span className="l34-rail__title">
-          <span aria-hidden>🧭</span>
-          <Rich text="خريطة الرحلة" />
-        </span>
-        <span className="l34-rail__count" dir="ltr">
-          {index + 1} / {SLIDE_COUNT_34}
-        </span>
-      </div>
-      <div className="l34-rail__meter" aria-hidden>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-
-      {SECTIONS_34.map((sec) => {
-        const slidesIn = SLIDES.map((s, i) => ({ s, i })).filter((x) => x.s.section === sec.id);
-        const firstIdx = slidesIn[0]?.i ?? 0;
-        const open = !!openMap[sec.id];
-        const activeSec = currentSection === sec.id;
-        const phaseMeta = PHASE_META_34.find((x) => x.id === sec.id);
-        return (
-          <div key={sec.id} className="l34-phase">
-            <button
-              type="button"
-              aria-expanded={open}
-              data-active={activeSec ? "true" : "false"}
-              onClick={() => {
-                setOpenMap((m) => ({ ...m, [sec.id]: !m[sec.id] }));
-                if (!open) setIndex(firstIdx);
-              }}
-              className={`l34-phase__toggle ${FOCUS34}`}
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span aria-hidden>{sec.label.split(" ")[0]}</span>
-                <span className="min-w-0 overflow-wrap-anywhere text-right">
-                  <Rich text={sec.label.replace(/^\S+\s*/, "")} />
-                  {phaseMeta ? (
-                    <span className="mt-0.5 block text-[9px] font-bold" dir="ltr">
-                      {phaseMeta.en}
-                    </span>
-                  ) : null}
-                </span>
-              </span>
-              <span aria-hidden className="l34-phase__chev">
-                {open ? "▾" : "▸"}
-              </span>
-            </button>
-            {open ? (
-              <ol className="l34-phase__steps">
-                {slidesIn.map(({ s, i }) => (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      aria-current={i === index ? "step" : undefined}
-                      onClick={() => setIndex(i)}
-                      className={FOCUS34}
-                    >
-                      <span className="l34-phase__step-text">
-                        <Rich text={s.title} />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            ) : null}
-          </div>
-        );
-      })}
-
-      <Legend34 />
-    </nav>
   );
 }
 
@@ -572,52 +488,54 @@ function StageMap34({
   );
 }
 
-function MobileMapFab34({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+function MobileMapFab34({
+  open,
+  onToggle,
+  currentSection,
+  index,
+  setIndex,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  currentSection: string;
+  index: number;
+  setIndex: (i: number) => void;
+}) {
   return (
-    <div className="l34-fab fixed bottom-3 left-3 z-30 lg:hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls="l34-map"
-        className={`l34-fab__btn ${FOCUS34}`}
-      >
-        <span aria-hidden>🧭</span>
-        <Rich text="الخطوات" />
-      </button>
-    </div>
+    <>
+      <div id="l34-map" className="fixed bottom-36 left-3 z-40 max-w-[calc(100vw-1.5rem)] lg:hidden" hidden={!open}>
+        <StageMap34 currentSection={currentSection} index={index} setIndex={setIndex} />
+      </div>
+      <div className="l34-fab fixed bottom-3 left-3 z-30 lg:hidden">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls="l34-map"
+          className={`l34-fab__btn ${FOCUS34}`}
+        >
+          <span aria-hidden>🧭</span>
+          <Rich text="الخطوات" />
+        </button>
+      </div>
+    </>
   );
 }
 
-function BackToLesson34({ onBack }: { onBack: () => void }) {
-  return (
-    <button type="button" onClick={onBack} className={`l34-back ${FOCUS34}`}>
-      <span aria-hidden>←</span>
-      <Rich text="العودة إلى خطوات الدرس" />
-    </button>
-  );
-}
-
-export default function Lesson34(_props: { onExit?: () => void }) {
-  const { onExit } = _props;
+export default function Lesson34({ onExit }: { onExit?: () => void }) {
   const [area, setArea] = useState<Area34>("lesson");
   const [teacherUnlocked, setTeacherUnlocked] = useState(false);
   const testSession = useTestSession34();
   const testSubmitted = testSession.submitted;
   const [index, setIndex] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
-  const [openMap, setOpenMap] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(SECTIONS_34.map((s, i) => [s.id, i === 0])),
-  );
+  const [menu, setMenu] = useState(false);
 
   const step = SLIDES[index];
   const currentSection = step.section;
   const isLast = index === SLIDE_COUNT_34 - 1;
-  const pct = Math.round(((index + 1) / SLIDE_COUNT_34) * 100);
-
-  useEffect(() => {
-    setOpenMap((m) => ({ ...m, [currentSection]: true }));
-  }, [currentSection]);
+  const progress = ((index + 1) / SLIDE_COUNT_34) * 100;
+  const sectionLabel = SECTIONS_34.find((s) => s.id === currentSection)?.label ?? "";
 
   useEffect(() => {
     if (area !== "lesson" || index === 0) return;
@@ -627,21 +545,50 @@ export default function Lesson34(_props: { onExit?: () => void }) {
     }
   }, [area, index]);
 
-  const rail = (
-    <Rail34
-      index={index}
-      currentSection={currentSection}
-      openMap={openMap}
-      setOpenMap={setOpenMap}
-      setIndex={(i) => {
-        setArea("lesson");
-        setIndex(i);
-      }}
-      pct={pct}
-    />
+  const goPrev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
+  const goNext = useCallback(() => setIndex((i) => Math.min(SLIDE_COUNT_34 - 1, i + 1)), []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (menu) setMenu(false);
+        if (mapOpen) setMapOpen(false);
+        return;
+      }
+      if (area !== "lesson" || menu || mapOpen) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
+      if (event.key === "ArrowLeft" || event.key === " ") goNext();
+      else if (event.key === "ArrowRight") goPrev();
+      else if (event.key === "Home") setIndex(0);
+      else if (event.key === "End") setIndex(SLIDE_COUNT_34 - 1);
+      else return;
+      if (event.key === " ") event.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [area, menu, mapOpen, goNext, goPrev]);
+
+  const goToStep = (target: number) => {
+    setIndex(target);
+    setArea("lesson");
+    setMenu(false);
+    setMapOpen(false);
+  };
+
+  const groups = useMemo<Lesson1ShellGroup[]>(
+    () =>
+      SECTIONS_34.map((sec) => ({
+        section: sec.label,
+        items: SLIDES.flatMap((s, i) =>
+          s.section === sec.id ? [{ index: i, title: railLabel34(s.title), navId: s.id }] : [],
+        ),
+      })),
+    [],
   );
 
-  const tabs = (
+  const areaTabs = (
     <nav className="l34-areas" aria-label="مناطق الدرس 34">
       {(Object.keys(AREA_META) as Area34[]).map((key) => {
         const meta = AREA_META[key];
@@ -668,42 +615,7 @@ export default function Lesson34(_props: { onExit?: () => void }) {
     </nav>
   );
 
-  const lessonNav = (
-    <LessonStepNav
-      onPrev={() => setIndex((i) => Math.max(0, i - 1))}
-      onNext={() => setIndex((i) => Math.min(SLIDE_COUNT_34 - 1, i + 1))}
-      prevDisabled={index === 0}
-      showNext={!isLast}
-      ariaLabel="التنقل بين خطوات الدرس 34"
-      className="l34-stepnav"
-      prevClassName="l34-stepnav__btn"
-      nextClassName="l34-stepnav__btn l34-stepnav__btn--next"
-    >
-      <span className="l34-stepnav__chip">
-        <Rich text={`المحطة ${index + 1} من ${SLIDE_COUNT_34}`} />
-        <b aria-hidden>·</b>
-        <Rich text={SECTIONS_34.find((s) => s.id === currentSection)?.label ?? ""} />
-      </span>
-    </LessonStepNav>
-  );
-
-  const areaNav = (
-    <LessonStepNav
-      onPrev={() => setArea("lesson")}
-      onNext={() => setArea("lesson")}
-      showNext={false}
-      prevLabel={
-        <>
-          <span aria-hidden>←</span> <Rich text="العودة إلى خطوات الدرس" />
-        </>
-      }
-      ariaLabel="التنقل في منطقة الدرس 34"
-      className="l34-stepnav"
-      prevClassName="l34-stepnav__btn"
-    />
-  );
-
-  const lessonMain = (
+  const content = area === "lesson" ? (
     <div className="l34-rise" key={step.id}>
       <SlideView34
         id={step.id}
@@ -722,124 +634,79 @@ export default function Lesson34(_props: { onExit?: () => void }) {
           <FinalTest lesson={34} questions={FINAL_TESTS[34]} accent="bg-violet-700" onGoTeacher={() => setArea("teacher")} />
         </div>
       ) : null}
-
-      {lessonNav}
     </div>
-  );
-
-  const areaMain = () => {
-    const meta = AREA_META[area];
-    return (
-      <div className="l34-rise">
-        <div className="l34-area-bar">
-          <BackToLesson34 onBack={() => setArea("lesson")} />
-          <span className="l34-eyebrow">
-            <span aria-hidden>{meta.icon}</span>
-            <En>{meta.en}</En>
-          </span>
-        </div>
-
-        <div className="mt-2">
-          {area === "test" ? (
-            <TestArea34
-              session={testSession}
-              onRestart={() => testSession.setSubmitted(false)}
-              onSubmitted={() => testSession.setSubmitted(true)}
-            />
-          ) : area === "solutions" ? (
-            <Solutions34 unlocked={testSubmitted} onGoTest={() => setArea("test")} onGoTeacher={() => setArea("teacher")} />
-          ) : (
-            <TeacherArea34 unlocked={teacherUnlocked} onUnlockChange={setTeacherUnlocked} onGoSolutions={() => setArea("solutions")} />
-          )}
-        </div>
-
-        {areaNav}
-      </div>
-    );
-  };
-
-  return (
-    <div dir="rtl" className="l34-app" data-lesson="34" data-l34-shell="future-launchpad">
-      <style>{READABILITY_CSS_34}</style>
-      <Signature />
-      <SignatureGhost />
-      <div className="l34-frame">
-        <header className="l34-topbar">
-          <div className="l34-brand">
-            <span className="l34-brand__mark" aria-hidden>
-              🚀
-            </span>
-            <span className="l34-brand__text">
-              <span className="l34-brand__en">
-                <En>{LAB_NAME_34}</En>
-              </span>
-              <span className="l34-brand__ar">
-                <Rich text={`${LAB_AR_34} · الدرس 34`} />
-              </span>
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {onExit ? (
-              <button type="button" onClick={onExit} className={`l34-back ${FOCUS34}`}>
-                <span aria-hidden>🏠</span>
-                <Rich text="الرئيسية" />
-              </button>
-            ) : null}
-            {tabs}
-          </div>
-        </header>
-
-        <MissionHero34 mode={area === "lesson" ? (index === 0 ? "full" : "compact") : "area"} area={area} index={index} />
-
-        {area === "lesson" ? (
-          <>
-            <StageMap34 currentSection={currentSection} index={index} setIndex={setIndex} />
-
-            <div className="l34-shell">
-              <aside id="l34-map" className="l34-rail" data-open={mapOpen ? "true" : "false"}>
-                <button
-                  type="button"
-                  className={`l34-map-toggle ${FOCUS34}`}
-                  aria-expanded={mapOpen}
-                  onClick={() => setMapOpen((v) => !v)}
-                >
-                  <span>
-                    <Rich text="🧭 خريطة الرحلة" />
-                  </span>
-                  <span className="tabular-nums" dir="ltr">
-                    {index + 1} / {SLIDE_COUNT_34}
-                  </span>
-                </button>
-                <div className="l34-map-body">{rail}</div>
-              </aside>
-
-              <main id="l34-main" className="l34-main" data-area="l34-lesson">
-                {lessonMain}
-              </main>
-            </div>
-            <MobileMapFab34
-              open={mapOpen}
-              onToggle={() => {
-                setMapOpen((v) => {
-                  const next = !v;
-                  if (next) {
-                    window.setTimeout(() => document.getElementById("l34-map")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
-                  }
-                  return next;
-                });
-              }}
-            />
-          </>
+  ) : (
+    <div className="l34-rise">
+      <div className="mt-2">
+        {area === "test" ? (
+          <TestArea34
+            session={testSession}
+            onRestart={() => testSession.setSubmitted(false)}
+            onSubmitted={() => testSession.setSubmitted(true)}
+          />
+        ) : area === "solutions" ? (
+          <Solutions34 unlocked={testSubmitted} onGoTest={() => setArea("test")} onGoTeacher={() => setArea("teacher")} />
         ) : (
-          <main
-            id="l34-main"
-            className="l34-main mt-3"
-            data-area={area === "test" ? "l34-test" : area === "solutions" ? "l34-solutions" : "l34-teacher"}
-          >
-            {areaMain()}
-          </main>
+          <TeacherArea34 unlocked={teacherUnlocked} onUnlockChange={setTeacherUnlocked} onGoSolutions={() => setArea("solutions")} />
         )}
       </div>
     </div>
+  );
+
+  const headerContent =
+    area === "lesson" ? `${sectionLabel} · ${step.title}` : `${AREA_META[area].icon} ${AREA_META[area].title}`;
+
+  return (
+    <Lesson1Shell
+      rootClassName="l34-app style-b font-body relative flex h-screen flex-col overflow-hidden text-slate-800"
+      rootDir="rtl"
+      rootDataLesson={34}
+      rootDataShell="lesson-1"
+      railTitle="الدرس 34 · FUTURE LAUNCHPAD"
+      railSubtitle={<En className="text-xs font-semibold text-slate-400">{LAB_MOTTO_34}</En>}
+      itemTitleClassName="min-w-0 truncate"
+      groups={groups}
+      activeIndex={area === "lesson" ? index : -1}
+      onSelectStep={goToStep}
+      onExit={onExit}
+      railFooter={<Legend34 />}
+      railAriaLabel="خطوات الدرس 34"
+      markActiveStep
+      isMenuOpen={menu}
+      onMenuOpenChange={setMenu}
+      headerContent={headerContent}
+      progress={area === "lesson" ? progress : 100}
+      counter={area === "lesson" ? `${index + 1} / ${SLIDE_COUNT_34}` : AREA_META[area].title}
+      counterDir={area === "lesson" ? "ltr" : "rtl"}
+      mainId="l34-main"
+      contentKey={`${area}-${step.id}`}
+      contentArea={area === "lesson" ? "l34-lesson" : `l34-${area}`}
+      onPrev={area === "lesson" ? goPrev : () => setArea("lesson")}
+      onNext={goNext}
+      prevDisabled={area === "lesson" && index === 0}
+      nextDisabled={isLast}
+      showNext={area === "lesson" && !isLast}
+      prevLabel={area === "lesson" ? "→ السابق" : "← العودة إلى خطوات الدرس"}
+      navAriaLabel={area === "lesson" ? "التنقل بين خطوات الدرس 34" : "العودة من منطقة الدرس 34"}
+      mainAfter={
+        area === "lesson" ? (
+          <MobileMapFab34
+            open={mapOpen}
+            onToggle={() => setMapOpen((v) => !v)}
+            currentSection={currentSection}
+            index={index}
+            setIndex={(i) => {
+              setIndex(i);
+              setMapOpen(false);
+            }}
+          />
+        ) : null
+      }
+    >
+      <style>{READABILITY_CSS_34}</style>
+      {areaTabs}
+      <MissionHero34 mode={area === "lesson" ? (index === 0 ? "full" : "compact") : "area"} area={area} index={index} />
+      {content}
+    </Lesson1Shell>
   );
 }

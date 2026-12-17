@@ -83,8 +83,9 @@ const prev = () => all("button").find((button) => button.textContent.includes("�
 
 ok(document.querySelector('[data-lesson="41"]'), "lesson shell renders");
 ok(document.body.textContent.includes("Master Auxiliary Verbs"), "cover title present");
-const stations = all("aside nav button").filter((button) => button.hasAttribute("aria-expanded"));
-ok(stations.length === 8, `eight station buttons (got ${stations.length})`);
+// السكة الآن عبر Lesson1Shell: المحطات الثماني = مجموعات قابلة للعدّ في السكة.
+const stations = all("aside nav > div");
+ok(stations.length === 8, `eight station groups (got ${stations.length})`);
 
 // --- walk every slide ---------------------------------------------------
 for (let i = 0; i < SLIDES_41.length; i += 1) {

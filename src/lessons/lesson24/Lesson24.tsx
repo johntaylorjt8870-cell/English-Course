@@ -332,20 +332,6 @@ const ACCENTS24: Record<Tone24, FrameAccent> = {
 /* ---------------------------------------------------------------------------
    فهرس الخطوات — شريط جانبي ثابت على الشاشات الكبيرة، ودُرج على الصغيرة
    --------------------------------------------------------------------------*/
-const SECTION_TINT: Record<string, string> = {
-  "البداية": "text-cyan-700",
-  "المفهوم": "text-slate-500",
-  "المختبرات": "text-sky-700",
-  "المقارنات": "text-emerald-700",
-  "الأدوات": "text-teal-700",
-  "الربط": "text-indigo-700",
-  "التدريب": "text-amber-700",
-  "التحليل": "text-rose-700",
-  "المهمة": "text-rose-700",
-  "الإجابات": "text-yellow-700",
-  "الخاتمة": "text-slate-500",
-};
-
 function Rail({
   active,
   setActive,
@@ -368,11 +354,11 @@ function Rail({
   }, []);
   return (
     <aside className="flex h-full flex-col">
-      <div className="border-b border-cyan-100 p-5">
+      <div className="border-b border-slate-100 p-5">
         <button onClick={onExit} className="text-sm font-semibold text-slate-400 transition hover:text-slate-800">
           → جميع الدروس
         </button>
-        <div className="font-head mt-2 text-lg font-bold text-slate-900">
+        <div className="font-head mt-2 text-xl font-bold text-slate-900">
           <LatinRuns text={LESSON_TITLE_24} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -385,7 +371,7 @@ function Rail({
       <nav className="flex-1 overflow-y-auto p-3">
         {groups.map((group) => (
           <div key={group.section} className="mb-3">
-            <div className={`px-3 py-1 text-xs font-bold ${SECTION_TINT[group.section] ?? "text-slate-400"}`}>
+            <div className="px-3 py-1 text-xs font-bold text-slate-400">
               <Rich text={group.section} />
             </div>
             {group.indexes.map((i) => {
@@ -400,10 +386,10 @@ function Rail({
                     onClose?.();
                   }}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-right text-sm transition ${
-                    activeStep ? "bg-cyan-700 text-white shadow" : "text-slate-600 hover:bg-cyan-50"
+                    activeStep ? "bg-slate-900 text-white shadow" : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${activeStep ? "bg-white/25" : "bg-slate-100"}`}>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${activeStep ? "bg-white/20" : "bg-slate-100"}`}>
                     {i + 1}
                   </span>
                   <span className="truncate font-semibold">
@@ -418,7 +404,7 @@ function Rail({
           </div>
         ))}
       </nav>
-      <div className="border-t border-cyan-100 p-4 text-xs text-slate-400">التنقل: الأسهم ← → أو مفتاح المسافة</div>
+      <div className="border-t border-slate-100 p-4 text-xs text-slate-400">التنقل: الأسهم ← → أو مفتاح المسافة</div>
     </aside>
   );
 }
@@ -1769,7 +1755,7 @@ export default function Lesson24({ onExit }: Props) {
               type="button"
               onClick={() => setMenu(true)}
               aria-label="فهرس الخطوات"
-              className="grid h-10 w-10 place-items-center rounded-xl border-2 border-cyan-100 bg-white text-lg shadow-sm lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-lg shadow-sm lg:hidden"
             >
               ☰
             </button>
@@ -1804,7 +1790,7 @@ export default function Lesson24({ onExit }: Props) {
             ))}
           </main>
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-3">
-            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border-2 border-cyan-900/[0.06] bg-white/95 p-1.5 shadow-xl backdrop-blur">
+            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-xl backdrop-blur">
               <button
                 type="button"
                 onClick={navigation.prev}

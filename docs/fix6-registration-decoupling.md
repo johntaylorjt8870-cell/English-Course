@@ -45,3 +45,17 @@
 - **`audit-lesson35` 386/387** — إخفاق `#/lesson/35 renders Lesson 35 through App.tsx` (توقيت lazy في jsdom، `tick=60ms`) — **موجود على القاعدة**: أُعيد إنتاجه على HEAD النظيف عبر `git stash` بنفس الفشل · موثّق مسبقًا في `fix5-visual-unification.md` §15.
 - **`audit-source-reveal` 1/63** — معروف مسبقًا.
 - (أُصلحًا منذ ملاحظات السجل القديمة: final-test/coverage/render-direction/nlb — كلها خضراء اليوم.)
+
+
+## الشريحة 2 (2026-12-17) — استخراج ذاكرة الدروس إلى lessonKit
+
+**المشكلة:** `kit61` و`kit62` نسخا كتلة سياق الذاكرة نفسها حرفيًا (~20 سطر: `MemoryContext` + `MemoryProvider` + `useMemory` + `useMemorySnapshot` مع نفس رسائل الخطأ ونفس منطق `hasOwnProperty`)، ودرس63 كان سينسخها ثالثًا.
+
+**الحل:**
+- `createLessonMemory(label)` في `src/shared/lessonKit.tsx` — مضافة فقط (لا تغيير على أي مُصدِّر قائم).
+- `kit61.tsx` و`kit62.tsx` يستخدمانها مع **الاحتفاظ بأسماء التصدير المعتادة بالضبط** (`MemoryProvider61`…) — ففحص `audit-lesson61:132` الذي يبحث عن الأسماء في `Lesson61.tsx` يمر عبر أسطر الاستيراد كما هي.
+- `LESSON_WORKFLOW.md`: قسم «Shared building blocks» — وصفة الدرس الجديد (Shell + createLessonMemory + lessonKit + FinalTest + TeachersSpace + بوابة التسجيل).
+
+**التحقق:** typecheck 243/243 · registration 62 ✓ · `audit-lesson61` ✓ (يضمّن حزمة kit61 الجديدة) · `audit-lesson62-structures` ✓ · english+BIDI (يرندر62 درسًا) · navigation 256/0 · final-test/coverage ✓ · lazy/eb/unit ✓ (تحزم lessonKit) · runtime smoke ✓ · build 13.73s · preview 200.
+
+**خارج النطاق عن قصد:** واجهة بوابة المعلم (`TEACHER_PASSWORD_NN` في27 ملفًا) — منطق كل منطقة معلّم مختلف فعلًا (استيراد مفاتيح ديناميكي، callbacks) والفحص يقودها DOM؛ لا استخراج دون دراسة مستقلة.

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { LatinRuns } from "./bidi";
 
 // ============================================================
@@ -237,4 +237,42 @@ export function Verdict({ ok, en, ar, why }: { ok: boolean; en: string; ar?: str
 /** رقم بند داخل تمرين. */
 export function Nub({ n, className = "bg-teal-600" }: { n: number; className?: string }) {
   return <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-sm font-bold text-white ${className}`}>{n}</span>;
+}
+
+
+// ============================================================
+// ذاكرة الدرس — Fix #6 (تقليل الترابط)
+//
+// نفس سلوك kit61/kit62 حرفيًا (الحفظ على مفتاح الاسم،hasOwnProperty
+// للتمييز عن القيم غير المعرَّفة، ورسالة خطأ باسم الدرس) — مستخرجة
+// حتى لا ينسخ كل درس جديد سياق React هذا. الاستخدام في kitNN:
+//   const memNN = createLessonMemory("NN");
+//   export const MemoryProviderNN = memNN.MemoryProvider;
+//   export const useMemoryNN = memNN.useMemory;
+//   export const useMemorySnapshotNN = memNN.useMemorySnapshot;
+// ============================================================
+export function createLessonMemory(label: string) {
+  type Memory = { values: Record<string, unknown>; setValue: (key: string, next: unknown) => void };
+  const MemoryContext = createContext<Memory | null>(null);
+  const missing = () => new Error(`Lesson ${label} memory provider is missing`);
+  function MemoryProvider({ children }: { children: ReactNode }) {
+    const [values, setValues] = useState<Record<string, unknown>>({});
+    const setValue = useCallback((key: string, next: unknown) => setValues((old) => ({ ...old, [key]: next })), []);
+    const value = useMemo(() => ({ values, setValue }), [values, setValue]);
+    return <MemoryContext.Provider value={value}>{children}</MemoryContext.Provider>;
+  }
+  function useMemory<T>(key: string, initial: T): [T, (next: T) => void] {
+    const memory = useContext(MemoryContext);
+    if (!memory) throw missing();
+    return [
+      Object.prototype.hasOwnProperty.call(memory.values, key) ? (memory.values[key] as T) : initial,
+      (next: T) => memory.setValue(key, next),
+    ];
+  }
+  function useMemorySnapshot() {
+    const memory = useContext(MemoryContext);
+    if (!memory) throw missing();
+    return memory.values;
+  }
+  return { MemoryProvider, useMemory, useMemorySnapshot };
 }

@@ -1,5 +1,6 @@
-import { useCallback, useId, useMemo, useState, type CSSProperties, type ReactNode, createContext, useContext } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { LatinRuns } from "../../shared/bidi";
+import { createLessonMemory } from "../../shared/lessonKit";
 import type { Change62, ChangeKind62, ShiftPair62 } from "./content62";
 
 /* ============================================================
@@ -11,29 +12,12 @@ import type { Change62, ChangeKind62, ShiftPair62 } from "./content62";
 
 // ------------------------------------------------------------
 // سياق ذاكرة الدرس (للحفاظ على حالة المحاولات عبر المكونات)
+// (Fix #6: الكتلة نفسها في shared/lessonKit — الأسماء والسلوك كما هي.)
 // ------------------------------------------------------------
-interface MemoryValues62 { [key: string]: unknown; }
-interface MemoryContextValue62 { values: MemoryValues62; setValue: (key: string, next: unknown) => void; }
-const MemoryContext62 = createContext<MemoryContextValue62 | null>(null);
-
-export function MemoryProvider62({ children }: { children: ReactNode }) {
-  const [values, setValues] = useState<MemoryValues62>({});
-  const setValue = useCallback((key: string, next: unknown) => setValues((old) => ({ ...old, [key]: next })), []);
-  const value = useMemo(() => ({ values, setValue }), [values, setValue]);
-  return <MemoryContext62.Provider value={value}>{children}</MemoryContext62.Provider>;
-}
-
-export function useMemory62<T>(key: string, initial: T): [T, (next: T) => void] {
-  const memory = useContext(MemoryContext62);
-  if (!memory) throw new Error("Lesson 62 memory provider is missing");
-  return [Object.prototype.hasOwnProperty.call(memory.values, key) ? memory.values[key] as T : initial, (next: T) => memory.setValue(key, next)];
-}
-
-export function useMemorySnapshot62() {
-  const memory = useContext(MemoryContext62);
-  if (!memory) throw new Error("Lesson 62 memory provider is missing");
-  return memory.values;
-}
+const mem62 = createLessonMemory("62");
+export const MemoryProvider62 = mem62.MemoryProvider;
+export const useMemory62 = mem62.useMemory;
+export const useMemorySnapshot62 = mem62.useMemorySnapshot;
 
 // ------------------------------------------------------------
 // عوازل اتجاه النص

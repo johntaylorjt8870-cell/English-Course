@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { LatinRuns } from "../../shared/bidi";
+import { createLessonMemory } from "../../shared/lessonKit";
 import type { Pair61 } from "./content61";
 import type { AttemptItem61 } from "./practice61";
 
@@ -24,24 +25,11 @@ export function PairView61({ pair, index }: { pair: Pair61; index?: number }) {
 
 // Lesson-scoped memory lives above the keyed scenes. It preserves drafts, checked
 // items and lab progress while the learner navigates, without changing shared APIs.
-type Memory61 = { values: Record<string, unknown>; setValue: (key: string, next: unknown) => void };
-const MemoryContext61 = createContext<Memory61 | null>(null);
-export function MemoryProvider61({ children }: { children: ReactNode }) {
-  const [values, setValues] = useState<Record<string, unknown>>({});
-  const setValue = useCallback((key: string, next: unknown) => setValues((old) => ({ ...old, [key]: next })), []);
-  const value = useMemo(() => ({ values, setValue }), [values, setValue]);
-  return <MemoryContext61.Provider value={value}>{children}</MemoryContext61.Provider>;
-}
-export function useMemory61<T>(key: string, initial: T): [T, (next: T) => void] {
-  const memory = useContext(MemoryContext61);
-  if (!memory) throw new Error("Lesson 61 memory provider is missing");
-  return [Object.prototype.hasOwnProperty.call(memory.values, key) ? memory.values[key] as T : initial, (next: T) => memory.setValue(key, next)];
-}
-export function useMemorySnapshot61() {
-  const memory = useContext(MemoryContext61);
-  if (!memory) throw new Error("Lesson 61 memory provider is missing");
-  return memory.values;
-}
+// (Fix #6: الكتلة نفسها في shared/lessonKit — الأسماء والسلوك كما هي.)
+const mem61 = createLessonMemory("61");
+export const MemoryProvider61 = mem61.MemoryProvider;
+export const useMemory61 = mem61.useMemory;
+export const useMemorySnapshot61 = mem61.useMemorySnapshot;
 
 // if/whether are equivalent in these Yes/No models (none uses adjacent "or not").
 // Punctuation and case do not determine whether a full-sentence answer matches.

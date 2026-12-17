@@ -61,7 +61,7 @@ const LESSONS = [
   { lesson: 32, hash: "#/lesson/32", waitSelector: ".lesson32", stepAdvanceFirst: false },
   { lesson: 31, hash: "#/lesson/31", waitSelector: ".lesson31", stepAdvanceFirst: false },
   { lesson: 1, hash: "#/lesson/1", waitSelector: "#l1-main, main", stepAdvanceFirst: false },
-  { lesson: 2, hash: "#/lesson/2", waitSelector: "footer", stepAdvanceFirst: false },
+  { lesson: 2, hash: "#/lesson/2", waitSelector: "#l2-main, main", stepAdvanceFirst: false },
   // الدرس 44 انتقل إلى Lesson1Shell (جذر `obligation44`) — لم تعد существуют
   // أزرار الغلاف `heroActions44` ولا شريط `stepNav44` القديم؛ التقدّم غير مطلوب.
   { lesson: 44, hash: "#/lesson/44", waitSelector: ".obligation44", stepAdvanceFirst: false },

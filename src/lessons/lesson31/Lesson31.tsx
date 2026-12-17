@@ -4844,20 +4844,20 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
   /** الفهرس الجانبي — نفس المسار على المكتب وفي الدرج المحمول */
   const rail = (mobile = false) => (
     <div className="l31-rail-content flex h-full flex-col">
-      <div className="border-b border-teal-100 p-5">
+      <div className="border-b border-slate-100 p-5">
         <div className="flex items-start justify-between gap-3">
           {mobile && (
             <button
               type="button"
               onClick={() => setDrawer(false)}
               aria-label="إغلاق فهرس خطوات الدرس"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg text-slate-600 shadow-sm transition hover:bg-teal-50"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg text-slate-600 shadow-sm transition hover:bg-slate-100"
             >
               ×
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <button type="button" onClick={onExit} className="text-sm font-semibold text-slate-600 transition hover:text-teal-800">
+            <button type="button" onClick={onExit} className="text-sm font-semibold text-slate-600 transition hover:text-slate-800">
               → جميع الدروس
             </button>
             <div className="font-head mt-2 text-xl font-bold text-slate-900">الدرس 31 · المضارع التام</div>
@@ -4885,10 +4885,10 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
                   aria-current={active ? "step" : undefined}
                   data-rail-step={s.id}
                   className={`l31-rail-item flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-right text-sm transition ${
-                    active ? "bg-teal-700 text-white shadow" : "text-slate-600 hover:bg-teal-50"
+                    active ? "bg-slate-900 text-white shadow" : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${active ? "bg-white/25 text-white" : "bg-slate-100 text-slate-700"}`}>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"}`}>
                     {s.no}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-semibold">
@@ -4901,7 +4901,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-teal-100 p-4 text-xs text-slate-600">
+      <div className="border-t border-slate-100 p-4 text-xs text-slate-600">
         <Rich text="التنقل: الأسهم ← → · الفهرس: ☰" />
       </div>
     </div>
@@ -4932,13 +4932,13 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
                 aria-label="فهرس خطوات الدرس"
                 aria-expanded={drawer}
                 aria-controls="l31-mobile-navigation"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg shadow-sm transition hover:border-teal-300 lg:hidden"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg shadow-sm transition hover:border-slate-300 lg:hidden"
               >
                 ☰
               </button>
 
               {area === "lesson" ? (
-                <div className="l31-progress-row flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-teal-200 bg-white px-2.5 py-1.5 sm:px-3">
+                <div className="l31-progress-row flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2.5 py-1.5 sm:px-3">
                   <span className="shrink-0 text-[11px] font-black text-slate-700 sm:text-xs">
                     <Rich text={`خطوة ${slide.no} من ${SLIDE_COUNT}`} />
                   </span>
@@ -4974,7 +4974,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
               <button
                 type="button"
                 onClick={onExit}
-                className="l31-mobile-exit shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:bg-teal-50 lg:hidden"
+                className="l31-mobile-exit shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:bg-slate-100 lg:hidden"
               >
                 ← خروج
               </button>
@@ -4989,7 +4989,7 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
                   onClick={() => setArea(item.id)}
                   aria-pressed={area === item.id}
                   className={`l31-area-tab flex min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-1.5 text-xs font-black transition active:scale-[0.98] sm:gap-1.5 sm:px-2.5 sm:text-sm ${
-                    area === item.id ? "border-teal-800 bg-teal-700 text-white shadow" : "border-slate-200 bg-white text-slate-600 hover:border-teal-300"
+                    area === item.id ? "border-slate-900 bg-slate-900 text-white shadow" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                   }`}
                 >
                   <span aria-hidden className="hidden sm:inline">{item.emoji}</span>
@@ -5034,12 +5034,12 @@ export default function Lesson31({ onExit }: { onExit: () => void }) {
           {/* أزرار التنقل العائمة — نمط الدرس 1 */}
           {area === "lesson" && (
             <div className="l31-floating-nav absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
-              <div className="flex items-center gap-1.5 rounded-full border border-teal-200 bg-white/95 p-1.5 shadow-xl backdrop-blur">
+              <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-xl backdrop-blur">
                 <button
                   type="button"
                   onClick={() => goSlide(index - 1)}
                   disabled={index === 0}
-                  className="rounded-full px-4 py-2 text-sm font-bold text-slate-700 transition enabled:hover:bg-teal-50 disabled:opacity-30"
+                  className="rounded-full px-4 py-2 text-sm font-bold text-slate-700 transition enabled:hover:bg-slate-100 disabled:opacity-30"
                 >
                   → السابق
                 </button>

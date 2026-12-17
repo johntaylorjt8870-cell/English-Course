@@ -2664,7 +2664,7 @@ export default function Lesson30({ onExit }: { onExit: () => void }) {
                   onClick={() => goSlide(i)}
                   aria-current={active ? "step" : undefined}
                   className={`l30-rail-item flex w-full items-center gap-3 rounded-xl px-3 py-2 text-right text-sm transition ${
-                    active ? "bg-slate-900 text-white shadow" : "text-slate-600 hover:bg-sky-50"
+                    active ? "bg-slate-900 text-white shadow" : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>{s.no}</span>

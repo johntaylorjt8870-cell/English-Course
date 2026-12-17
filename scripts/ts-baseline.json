@@ -1,7 +1,7 @@
 {
   "$schema": "TypeScript legacy error baseline ratchet",
   "description": "Baseline of inherited TypeScript errors before tsconfig.json was added. Regressions are strictly blocked.",
-  "updatedAt": "2026-12-07T20:05:58.811Z",
+  "updatedAt": "2026-12-17T21:37:41.908Z",
   "totalErrors": 243,
   "fileCount": 15,
   "files": {
@@ -35,7 +35,7 @@
     "src/lessons/lesson24/Lesson24.tsx": {
       "count": 1,
       "diagnostics": {
-        "TS2345: Argument of type '{ en: string; ar: string; tone: \"indigo\" | \"violet\" | \"amber\" | \"rose\"; badge: string; examples: string[]; }' is not assignable to parameter of type '{ en: string; ar: string; tone: \"teal\" | \"violet\" | \"sky\" | \"emerald\"; badge: string; examples: string[]; }'. Types of property 'tone' are incompatible. Type '\"indigo\" | \"violet\" | \"amber\" | \"rose\"' is not assignable to type '\"teal\" | \"violet\" | \"sky\" | \"emerald\"'. Type '\"indigo\"' is not assignable to type '\"teal\" | \"violet\" | \"sky\" | \"emerald\"'.": 1
+        "TS2345: Argument of type '{ en: string; ar: string; tone: \"amber\" | \"indigo\" | \"rose\" | \"violet\"; badge: string; examples: string[]; }' is not assignable to parameter of type '{ en: string; ar: string; tone: \"emerald\" | \"sky\" | \"teal\" | \"violet\"; badge: string; examples: string[]; }'. Types of property 'tone' are incompatible. Type '\"amber\" | \"indigo\" | \"rose\" | \"violet\"' is not assignable to type '\"emerald\" | \"sky\" | \"teal\" | \"violet\"'. Type '\"amber\"' is not assignable to type '\"emerald\" | \"sky\" | \"teal\" | \"violet\"'.": 1
       }
     },
     "src/lessons/lesson27/data.ts": {
@@ -53,7 +53,7 @@
     "src/lessons/lesson28/Lesson28.tsx": {
       "count": 6,
       "diagnostics": {
-        "TS2322: Type '{ roles: Record<string, RoleStyle>; parts: Part[]; title: string; }' is not assignable to type 'IntrinsicAttributes & { parts: Part[]; roles: Record<string, RoleStyle>; q?: boolean; size?: \"sm\" | \"md\" | \"lg\"; label?: boolean; }'. Property 'title' does not exist on type 'IntrinsicAttributes & { parts: Part[]; roles: Record<string, RoleStyle>; q?: boolean; size?: \"sm\" | \"md\" | \"lg\"; label?: boolean; }'.": 2,
+        "TS2322: Type '{ roles: Record<string, RoleStyle>; parts: Part[]; title: string; }' is not assignable to type 'IntrinsicAttributes & { parts: Part[]; roles: Record<string, RoleStyle>; q?: boolean; size?: \"lg\" | \"md\" | \"sm\"; label?: boolean; }'. Property 'title' does not exist on type 'IntrinsicAttributes & { parts: Part[]; roles: Record<string, RoleStyle>; q?: boolean; size?: \"lg\" | \"md\" | \"sm\"; label?: boolean; }'.": 2,
         "TS2339: Property 'en' does not exist on type 'TestQ28'. Property 'en' does not exist on type '{ n: number; type: \"spot\"; ar: string; segments: string[]; answer: number; fix: string; why: string; trap?: string; }'.": 2,
         "TS2345: Argument of type 'number' is not assignable to parameter of type 'SetStateAction<1 | 2>'.": 1,
         "TS2769: No overload matches this call. The last overload gave the following error. Argument of type 'number' is not assignable to parameter of type '(substring: string, ...args: any[]) => string'.": 1

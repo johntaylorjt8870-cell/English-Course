@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SLIDES,
   PRONOUNS,
@@ -6,7 +6,7 @@ import {
   type ContentBlock,
   type Exercise,
 } from "./data";
-import { Signature, SignatureGhost } from "../../shared/Signature";
+import Lesson1Shell, { type Lesson1ShellGroup } from "../../shared/Lesson1Shell";
 import FinalQuiz from "../../shared/FinalQuiz";
 import { LatinRuns } from "../../shared/bidi";
 
@@ -604,13 +604,16 @@ function slideEmoji(s: Slide): string {
 }
 
 // ============================================================
-// التطبيق الرئيسي
+// التطبيق الرئيسي — الكروم عبر Lesson1Shell المشترك (سكة الفهرس،
+// هيدر التقدّم، شريط التصفح العائم، الدرج المحمول). المحتوى وبطاقته
+// الورقية كما كانت.
 // ============================================================
-
 export default function Lesson2({ onExit }: { onExit: () => void }) {
   const [i, setI] = useState(0);
   const [menu, setMenu] = useState(false);
   const total = SLIDES.length;
+  const slide = SLIDES[i];
+  const mainRef = useRef<HTMLElement>(null);
 
   const go = useMemo(
     () => ({
@@ -635,129 +638,75 @@ export default function Lesson2({ onExit }: { onExit: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, menu]);
 
+  useEffect(() => {
+    mainRef.current?.scrollTo?.({ top: 0 });
+  }, [i]);
+
+  // أربع مجموعات مشتقة من نوع الشريحة (لا محطات في هذا الدرس).
+  const groups = useMemo<Lesson1ShellGroup[]>(() => {
+    const sections: { name: string; kinds: Slide["kind"][] }[] = [
+      { name: "📘 البداية", kinds: ["cover", "objectives"] },
+      { name: "📖 المحتوى", kinds: ["content", "pronounGrid", "verbTable"] },
+      { name: "✏️ التمارين", kinds: ["exercise"] },
+      { name: "🏁 الختام", kinds: ["quiz", "summary"] },
+    ];
+    return sections.map(({ name, kinds }) => {
+      const items = SLIDES.map((s, index) => ({ s, index })).filter(({ s }) => kinds.includes(s.kind));
+      return {
+        section: `${name} (${items.length})`,
+        items: items.map(({ s, index }) => ({ index, title: <Mixed text={slideTitle(s)} />, mascot: slideEmoji(s) })),
+      };
+    });
+  }, []);
+
   const progress = ((i + 1) / total) * 100;
 
   return (
-    <div className="paper-dots relative flex min-h-screen flex-col" style={{ background: "linear-gradient(160deg,#fffaf1,#fdf3e6 60%,#faeede)" }}>
-      {/* علامة مائية باهتة في الخلفية */}
-      <SignatureGhost />
-
-      {/* التوقيع البارز في الأعلى */}
-      <Signature />
-
-      {/* الشريط العلوي */}
-      <header className="relative z-20 flex items-center gap-3 border-b border-amber-200/60 bg-white/70 px-4 py-3 backdrop-blur-md md:px-8">
-        <button
-          onClick={onExit}
-          title="العودة إلى قائمة الدروس"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-slate-200 bg-white text-lg text-slate-600 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600"
-        >
-          →
-        </button>
-        <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl shadow-md">📘</div>
-        <div className="min-w-0">
-          <div className="font-fun truncate text-lg font-extrabold text-slate-800 md:text-xl">
-            الدرس 2 · الضمائر و <span className="ltr font-en text-indigo-600">Verb to be</span>
-          </div>
-          <div className="truncate text-xs text-slate-400">{slideTitle(SLIDES[i])}</div>
-        </div>
-        <button
-          onClick={() => setMenu(true)}
-          className="mr-auto flex items-center gap-2 rounded-xl border-2 border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600"
-        >
-          <span className="text-lg">🗂️</span> فهرس الدرس
-        </button>
-      </header>
-
-      {/* شريط التقدّم */}
-      <div className="relative z-20 h-1.5 w-full bg-amber-100">
-        <div className="h-full bg-gradient-to-l from-indigo-500 to-violet-500 transition-all duration-500" style={{ width: `${progress}%` }} />
+    <Lesson1Shell
+      rootClassName="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800"
+      rootDir="rtl"
+      rootDataLesson={2}
+      rootDataShell="lesson-1"
+      railTitle={
+        <>
+          الدرس 2 · الضمائر و <En>Verb to be</En>
+        </>
+      }
+      railSubtitle={
+        <span className="ltr font-en inline-block text-xs font-semibold text-slate-400">Pronouns · Verb to be</span>
+      }
+      groups={groups}
+      activeIndex={i}
+      onSelectStep={setI}
+      onExit={onExit}
+      railFooter={
+        <>
+          {" "}
+          · {total} شريحة
+        </>
+      }
+      railAriaLabel="فهرس الدرس"
+      markActiveStep
+      isMenuOpen={menu}
+      onMenuOpenChange={setMenu}
+      headerContent={<Mixed text={slideTitle(slide)} />}
+      progress={progress}
+      counter={
+        <bdi dir="ltr">
+          {i + 1} / {total}
+        </bdi>
+      }
+      mainId="l2-main"
+      mainRef={mainRef}
+      contentKey={i}
+      onPrev={go.prev}
+      onNext={go.next}
+      prevDisabled={i === 0}
+      nextDisabled={i === total - 1}
+    >
+      <div className="rounded-[2rem] border-2 border-white bg-white/85 p-6 shadow-xl shadow-amber-200/40 backdrop-blur-sm md:p-10">
+        <SlideView s={slide} idx={i} />
       </div>
-
-      {/* منطقة الشريحة */}
-      <main className="lesson-main-scroll relative z-10 flex flex-1 items-start justify-center py-6 md:py-10">
-        <div key={i} className="pop lesson-content-container rounded-[2rem] border-2 border-white bg-white/85 p-6 shadow-xl shadow-amber-200/40 backdrop-blur-sm md:p-10">
-          <SlideView s={SLIDES[i]} idx={i} />
-        </div>
-      </main>
-
-      {/* الشريط السفلي للتنقل */}
-      <footer className="relative z-20 flex items-center justify-between gap-3 border-t border-amber-200/60 bg-white/70 px-4 py-3 backdrop-blur-md md:px-8">
-        <button
-          onClick={go.prev}
-          disabled={i === 0}
-          className="flex items-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 font-bold text-white shadow transition enabled:hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          <span>→</span> السابق
-        </button>
-
-        <div className="hidden items-center gap-1.5 sm:flex">
-          {SLIDES.map((_, di) => (
-            <button
-              key={di}
-              onClick={() => setI(di)}
-              className={`h-2.5 rounded-full transition-all ${di === i ? "w-7 bg-indigo-500" : "w-2.5 bg-slate-300 hover:bg-slate-400"}`}
-              aria-label={`الشريحة ${di + 1}`}
-            />
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="rounded-lg bg-slate-100 px-3 py-1 text-sm font-bold text-slate-500">
-            {i + 1} / {total}
-          </span>
-          <button
-            onClick={go.next}
-            disabled={i === total - 1}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-l from-indigo-500 to-violet-600 px-5 py-2.5 font-bold text-white shadow transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            التالي <span>←</span>
-          </button>
-        </div>
-      </footer>
-
-
-
-      {/* الفهرس */}
-      {menu && (
-        <div className="fixed inset-0 z-50 flex" onClick={() => setMenu(false)}>
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
-          <div
-            className="relative z-10 mr-auto flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 p-5">
-              <h3 className="font-fun text-2xl font-extrabold text-slate-800">🗂️ فهرس الدرس</h3>
-              <button onClick={() => setMenu(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-xl text-slate-600 hover:bg-slate-200">
-                ✕
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4">
-              <div className="grid gap-2">
-                {SLIDES.map((s, di) => (
-                  <button
-                    key={di}
-                    onClick={() => {
-                      setI(di);
-                      setMenu(false);
-                    }}
-                    className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-right transition ${
-                      di === i ? "border-indigo-400 bg-indigo-50" : "border-slate-100 bg-white hover:border-slate-200"
-                    }`}
-                  >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl">{slideEmoji(s)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-slate-800">{slideTitle(s)}</span>
-                      <span className="text-xs text-slate-400">الشريحة {di + 1}</span>
-                    </span>
-                    {di === i && <span className="text-indigo-500">●</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    </Lesson1Shell>
   );
 }

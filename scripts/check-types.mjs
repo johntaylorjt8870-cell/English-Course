@@ -22,7 +22,16 @@ export function normalizeDiagnosticFingerprint(code, parts) {
     .map((p) => p.trim())
     .join(" ")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    // TypeScript emits union members in a program-dependent order (the same
+    // error flips `"a" | "b"` ↔ `"b" | "a"` when unrelated files change), so
+    // sort quoted-literal unions to keep the fingerprint order-insensitive.
+    .replace(/(?:"[^"]*"|'[^']*')(?:\s*\|\s*(?:"[^"]*"|'[^']*'))+/g, (union) =>
+      union
+        .split(/\s*\|\s*/)
+        .sort()
+        .join(" | "),
+    );
   return `${code}: ${normalizedText}`;
 }
 

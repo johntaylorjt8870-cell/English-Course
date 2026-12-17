@@ -246,9 +246,23 @@ function isNodeVisible(el) {
 }
 
 async function navigateTo(hash) {
+  const gate = document.querySelector(".site-gate-shell");
+  const prev = gate ? [...gate.children].filter((n) => !n.classList?.contains("site-gate-bar")) : [];
   win.location.hash = hash;
   win.dispatchEvent(new win.HashChangeEvent("hashchange"));
-  await tick(35);
+  // Wait for the route swap to actually finish: every pre-navigation page node
+  // must be removed and no lazy-loading fallback must remain. The previous
+  // fixed 35ms raced React.lazy and observed half-swapped DOM (shell lessons
+  // settle at ~300ms in jsdom while custom lessons settle at ~100ms).
+  const deadline = Date.now() + 4000;
+  for (;;) {
+    await tick(15);
+    const stale = prev.some((n) => n.isConnected);
+    const loading = Boolean(document.querySelector('[data-lesson-loading="true"]'));
+    if (!stale && !loading) break;
+    if (Date.now() > deadline) break;
+  }
+  await tick(15);
 }
 
 win.localStorage.setItem("englishwithsomer-site-unlocked", "unlocked");
@@ -289,7 +303,9 @@ const TAB_TRANSITION_SCENARIOS = [
   { lesson: 33, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
   { lesson: 34, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
   { lesson: 35, tabs: ["منطقة الاختبار", "منطقة الحلول", "منطقة المعلم", "خطوات الدرس"] },
-  { lesson: 36, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
+  // L36: أزرار المناطق الحقيقية = "خطوات الدرس" / "منطقة الاختبار" / "منطقة المعلم"
+  // (لا يوجد زر "منطقة الطالب" — موثّق أيضًا في audit-navigation-lock-browser).
+  { lesson: 36, tabs: ["منطقة الاختبار", "منطقة المعلم", "خطوات الدرس"] },
   { lesson: 37, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
   { lesson: 38, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },
   { lesson: 39, tabs: ["منطقة الاختبار", "منطقة المعلم", "منطقة الطالب"] },

@@ -168,10 +168,19 @@ ok((read("TeacherGuide41.tsx").match(/data-teacher-answer=/g) || []).length === 
 
 // --- design origin ----------------------------------------------------------
 const lesson = read("Lesson41.tsx");
-ok(lesson.includes('className="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800"'), "reuses the original Lessons 1–9 application shell");
+const shellSrc = readFileSync("src/shared/Lesson1Shell.tsx", "utf8");
+ok(
+  lesson.includes('rootClassName="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800"'),
+  "reuses the original Lessons 1–9 application shell",
+);
 ok(lesson.includes("rounded-[2rem] border border-slate-200 bg-white p-6") || read("design.tsx").includes("rounded-[2rem] border border-slate-200 bg-white p-6"), "original white slide card with 2rem radius");
 ok(read("design.tsx").includes("font-head") && read("design.tsx").includes("anim-drift"), "original Changa heading + mascot drift");
-ok(lesson.includes("LessonStepNav") === false && lesson.includes("bg-white/95 p-1.5 shadow-xl backdrop-blur"), "original floating pill step navigation");
+ok(
+  lesson.includes("LessonStepNav") === false &&
+    lesson.includes("Lesson1Shell") &&
+    shellSrc.includes("bg-white/95 p-1.5 shadow-xl backdrop-blur"),
+  "shared Lesson1Shell floating pill step navigation",
+);
 ok(!/lesson41\.css|--navy|SENTENCE ENGINE STUDIO|\.cover41|\.token41|\.panel41/i.test(lesson + read("design.tsx") + read("kit41.tsx")), "no custom lesson design system or legacy studio CSS");
 
 // --- bidi / direction --------------------------------------------------------

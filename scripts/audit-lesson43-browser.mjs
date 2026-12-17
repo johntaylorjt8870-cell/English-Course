@@ -455,13 +455,13 @@ if (ltrIssues.length) console.log(`    ltr:\n      ${ltrIssues.join("\n      ")}
 // The rail jumps straight to a station's first slide.
 await page.evaluate(() => document.querySelector('nav[aria-label="محطات الدرس"] > div > button').click());
 await page.waitForFunction((id) => document.querySelector("[data-slide-id]")?.dataset.slideId === id, SLIDES_43[0].id, { timeout: 8000 });
-const stationButtons = await page.locator('nav[aria-label="محطات الدرس"] > div > button').count();
-ok(stationButtons === STATIONS_43.length, `rail exposes ${STATIONS_43.length} stations (${stationButtons} buttons)`);
+const stationButtons = await page.locator('nav[aria-label="محطات الدرس"] > div').count();
+ok(stationButtons === STATIONS_43.length, `rail exposes ${STATIONS_43.length} stations (${stationButtons} groups)`);
 for (const station of STATIONS_43) {
   const index = SLIDES_43.findIndex((slide) => slide.station === station.id);
-  await page.evaluate((id) => {
-    [...document.querySelectorAll('nav[aria-label="محطات الدرس"] > div > button')].find((button) => button.dataset.station === id).click();
-  }, station.id);
+  await page.evaluate((groupIndex) => {
+    document.querySelectorAll('nav[aria-label="محطات الدرس"] > div')[groupIndex].querySelector('button').click();
+  }, STATIONS_43.findIndex((item) => item.id === station.id));
   await page.waitForFunction(
     (expected) => document.querySelector("[data-slide-id]")?.dataset.slideId === expected,
     SLIDES_43[index].id,

@@ -75,12 +75,12 @@ async function key(kind) {
   });
 }
 const slideNow = () => document.querySelector('[data-slide-id]');
-const next = () => click([...all('button[aria-label="التالي"]')][0]);
+const next = () => click([...all('button[data-step-nav="next"]')][0]);
 
 ok(slideNow()?.dataset.slideId === 'cover', 'cover is the first slide');
-ok(all('nav[aria-label="محطات الدرس"] > div > button').length === STATIONS_43.length, 'rail lists every station');
+ok(all('nav[aria-label="محطات الدرس"] > div').length === STATIONS_43.length, 'rail lists every station');
 ok(document.querySelector('[role="progressbar"]'), 'progress bar present');
-ok(all('button[aria-label="التالي"]').length === 1 && all('button[aria-label="السابق"]').length === 1, 'prev/next keyboard-and-click controls present');
+ok(all('button[data-step-nav="next"]').length === 1 && all('button[data-step-nav="prev"]').length === 1, 'prev/next keyboard-and-click controls present');
 
 // ---------- walk the whole deck ----------
 const walked = [];
@@ -107,7 +107,7 @@ ok(slideNow()?.dataset.slideId === SLIDES_43[SLIDES_43.length - 2].id, 'ArrowRig
 ok(walked.length === new Set(walked).size, 'no slide is skipped or repeated');
 
 // ---------- rail jump ----------
-await click(all('nav[aria-label="محطات الدرس"] button')[STATIONS_43.findIndex(s => s.id === 'assessment')]);
+await click(all('nav[aria-label="محطات الدرس"] > div')[STATIONS_43.findIndex(s => s.id === 'assessment')].querySelector('button'));
 ok(slideNow()?.dataset.slideId === slidesForStation43('assessment')[0] || slideNow()?.dataset.slideId === SLIDES_43[slidesForStation43('assessment')[0]].id, 'rail jumps to the assessment station');
 
 // ---------- labs ----------

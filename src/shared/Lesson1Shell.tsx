@@ -174,7 +174,14 @@ export default function Lesson1Shell({
             </button>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-bold text-slate-500">{headerContent}</div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                role="progressbar"
+                aria-label="تقدم الدرس"
+                aria-valuenow={Math.round(progress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
+              >
                 <div className="h-full rounded-full bg-gradient-to-l from-sky-500 via-orange-400 to-emerald-500 transition-all duration-500" style={{ width: `${progress}%` }} />
               </div>
             </div>

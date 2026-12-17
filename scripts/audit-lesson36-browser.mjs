@@ -287,7 +287,7 @@ for (const question of TEST_36) {
   }
 }
 ok(await page.locator("[data-test-feedback]").count() === 0, "a fully answered but unsubmitted test still hides all corrections");
-ok(await page.locator("[role='progressbar']").getAttribute("aria-valuenow") === "25", "the progress indicator reaches 25 answered questions");
+ok(await page.locator("[data-area='l36-test'] [role='progressbar']").getAttribute("aria-valuenow") === "25", "the progress indicator reaches 25 answered questions");
 const typedIsolation = recordIsolation("after-answering-without-submitting");
 ok(!typedIsolation.answerMarkerInLoadedJs && !typedIsolation.keyModuleMarkerInLoadedJs && !typedIsolation.keyChunkRequested, "answers typed but unsubmitted still load no key chunk");
 await page.getByRole("button", { name: "إرسال الاختبار" }).click();

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
@@ -339,7 +340,7 @@ ok(card42 === card1, `hub card reuses the Lesson 1 gradient (${card42})`);
 ok(card42 === card41, "hub card matches the Lesson 41 rebuild gradient");
 const cardStats = /n: 42,[\s\S]*?stats: "[^"]*?(\d+) شريحة قصيرة/.exec(app);
 ok(cardStats && Number(cardStats[1]) === slides.length, `hub stats match the slide count (${cardStats?.[1]} vs ${slides.length})`);
-ok((app.match(/n: (\d+),/g) || []).length === 62, "the hub lists all 62 cards");
+ok((app.match(/n: (\d+),/g) || []).length === expectedLessonCount(), "the hub lists every registered lesson card");
 ok(/120/.test(read("Lesson42.tsx")), "the 120-lesson course total is preserved in the roadmap slide");
 
 // --- contrast tokens --------------------------------------------------------

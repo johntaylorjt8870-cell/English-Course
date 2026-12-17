@@ -34,6 +34,7 @@
 // ثبات وتكرار: لا يوجد فشل عشوائي؛ كل إخفاق يُصنَّف ويُعاد تشغيله مرة واحدة
 // على صفحة معزولة لتحديد `reproducible`, وتُحفظ اللقطة فقط عند الإخفاق.
 // ============================================================
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
@@ -61,7 +62,7 @@ if (!existsSync(path.join(DIST, "index.html"))) {
 // ------------------------------------------------------------
 // 1) نطاق الدروس + مآخذ التشغيل
 // ------------------------------------------------------------
-const LESSON_COUNT = 62;
+const LESSON_COUNT = expectedLessonCount();
 const args = process.argv.slice(2);
 const argValue = (name) => {
   const hit = args.find((a) => a.startsWith(`--${name}=`));
@@ -702,7 +703,7 @@ try {
       await page.goto(`${BASE}#/`, { waitUntil: "domcontentloaded" });
       await page.getByRole("heading", { name: "دروس اللغة الإنجليزية" }).waitFor();
       const hubCards = await page.locator('a.group[href^="#/lesson/"]').count();
-      recordNav(scope, `Hub @${viewport.name}: الفهرس يعرض 62 بطاقة درس`, hubCards === 62, `cards=${hubCards}`);
+      recordNav(scope, `Hub @${viewport.name}: الفهرس يعرض ${LESSON_COUNT} بطاقة درس`, hubCards === LESSON_COUNT, `cards=${hubCards}`);
       await page.locator('a.group[href="#/lesson/7"]').click();
       await page.locator("#l7-main").waitFor();
       recordNav(scope, `Hub @${viewport.name}: النقر على بطاقة يفتح الدرس 7 (hash + محتوى)`, page.url().endsWith("#/lesson/7") && (await page.locator("#l7-main").isVisible()), page.url());
@@ -859,7 +860,7 @@ try {
         await page.locator("[data-lesson-error-fallback]").waitFor();
         await page.locator("[data-lesson-error-home]").click();
         await page.getByRole("heading", { name: "دروس اللغة الإنجليزية" }).waitFor();
-        record(scope, `Boundary @${viewport.name}: «العودة إلى صفحة الدروس» تعمل من واجهة التعافي`, page.url().endsWith("#/") && (await page.locator('a.group[href^="#/lesson/"]').count()) === 62);
+        record(scope, `Boundary @${viewport.name}: «العودة إلى صفحة الدروس» تعمل من واجهة التعافي`, page.url().endsWith("#/") && (await page.locator('a.group[href^="#/lesson/"]').count()) === LESSON_COUNT);
 
         // تصنيف أخطاء الحقن منفصلة عن غير المتوقعة
         const injected = diag.consoleErrors.filter(isInjected);
@@ -940,7 +941,7 @@ const scenariosPerViewport = VIEWPORTS.reduce((acc, v) => {
 
 const report = {
   generatedAt: new Date().toISOString(),
-  task: "Fix #3 — Comprehensive Runtime Browser Audit for All 62 Lessons",
+  task: `Fix #3 — Comprehensive Runtime Browser Audit for All ${LESSON_COUNT} Lessons`,
   baseCommit: "879253a6434febc082ff8af6f1bcd0988a30c0fc",
   scope: {
     lessonsExpected: LESSON_COUNT,

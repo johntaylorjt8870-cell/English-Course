@@ -21,6 +21,7 @@
 //      تُصنَّف منفصلة في التقرير.
 //   9) تخطيط الواجهة البديلة على سطح المكتب (1440×900) والجوال (375×812).
 // ============================================================
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -234,7 +235,8 @@ for (const viewport of VIEWPORTS) {
   await page.getByRole("heading", { name: "دروس اللغة الإنجليزية" }).waitFor();
   ok(page.url().endsWith("#/"), `${viewport.name}: home action restored hub hash`, page.url());
   ok(await page.locator("[data-lesson-error-fallback]").count() === 0, `${viewport.name}: fallback gone after returning home`);
-  ok(await page.locator('a.group[href^="#/lesson/"]').count() === 62, `${viewport.name}: all 62 hub lesson cards present`);
+  const expectedCards = expectedLessonCount();
+  ok(await page.locator('a.group[href^="#/lesson/"]').count() === expectedCards, `${viewport.name}: all ${expectedCards} hub lesson cards present`);
   ok(await page.locator("[data-site-lock-button]").first().isVisible(), `${viewport.name}: global navigation/shell intact on hub`);
 
   // 6) فتح درس آخر من الفهرس

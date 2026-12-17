@@ -13,6 +13,7 @@
 // ما لا يغطيه هذا الملف: أخطاء معالجات الأحداث، الوعود المرفوضة، والأخطاء
 // خارج شجرة React — وهذه خارجة عن قدرة Error Boundary أصلًا.
 // ============================================================
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { JSDOM } from "jsdom";
@@ -338,7 +339,7 @@ describe("App Integration — درس واحد ينهار ولا يسقط الم�
       assert.equal(out.container.querySelector("[data-lesson-error-fallback]"), null);
       // بطاقات الفهرس فقط (شريط أرقام الدروس يضيف روابط أخرى لمسار الدروس).
       const cards = out.container.querySelectorAll('a.group[href^="#/lesson/"]');
-      assert.equal(cards.length, 62, "كل بطاقات الدروس موجودة في الفهرس");
+      assert.equal(cards.length, expectedLessonCount(), "كل بطاقات الدروس موجودة في الفهرس");
       assert.ok(out.container.querySelector("[data-site-lock-button]"), "الهيكل العام سليم بعد العودة");
 
       // 6) فتح درس آخر من الفهرس بنجاح

@@ -1053,6 +1053,9 @@ eq(report.length, 0, `student-copy: لا تسميات مصدر في نص الط�
     p.startsWith("scripts/lazy-") ||
     p.startsWith("scripts/probe-lesson61") ||
     p === "scripts/lib/error-boundary-bundles.mjs" ||
+    // Fix #6: بنية تحتية مشتركة لسجل الدروس واختبار حدّ الأخطاء — لا محتوى درس.
+    p === "scripts/lib/lesson-registry.mjs" ||
+    p === "scripts/lesson-error-boundary.test.mjs" ||
     p === "scripts/fixtures/error-boundary/harness/vite.config.ts" ||
     p.startsWith("docs/runtime-audit/") ||
     p.startsWith("docs/lazy-loading/");

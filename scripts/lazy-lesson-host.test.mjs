@@ -16,6 +16,7 @@
 //      وعدًا يحل إلى وحدة لها default export دالة/مكوّن (يلتقط أخطاء
 //      المسارات ونسيان default export دون تشغيل متصفح).
 // ============================================================
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { JSDOM } from "jsdom";
@@ -288,12 +289,13 @@ describe("LazyLessonHost — التحميل الكسول للدروس", () => {
 
 // ============================================================
 describe("LESSON_LOADERS — سجل المحمّلات الإنتاجي", () => {
-  it("يضم الدروس 1–62 بالضبط", () => {
-    assert.deepEqual([...M.LESSON_NUMBERS].sort((a, b) => a - b), Array.from({ length: 62 }, (_, i) => i + 1));
+  it("يضم كل درس مسجّل بالضبط (المجلدات = المحمّلات، متسلسلة 1..N)", () => {
+    const total = expectedLessonCount();
+    assert.deepEqual([...M.LESSON_NUMBERS].sort((a, b) => a - b), Array.from({ length: total }, (_, i) => i + 1));
   });
 
   it("كل محمّل يحل إلى وحدة لها default export قابل للرندر", async () => {
-    for (let n = 1; n <= 62; n += 1) {
+    for (let n = 1, total = expectedLessonCount(); n <= total; n += 1) {
       const loader = M.LESSON_LOADERS[n];
       assert.equal(typeof loader, "function", `الدرس ${n} له محمّل`);
       const mod = await loader();

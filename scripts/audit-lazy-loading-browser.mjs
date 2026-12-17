@@ -21,6 +21,7 @@
 // النتيجة تُطبع في الطرفية ويخرج الكود 1 عند أي إخفاق، مع حفظ
 // docs/lazy-loading/browser-audit.json كدليل آلي.
 // ============================================================
+import { expectedLessonCount } from "./lib/lesson-registry.mjs";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
@@ -166,7 +167,8 @@ try {
 
     const lessonChunksOnHub = jsRequests.filter((u) => LESSON_CHUNK.test(u));
     record(scenario, "الفهرس لا يجلب أي chunk لأي درس (Lesson*.js)", lessonChunksOnHub.length === 0, lessonChunksOnHub.join(", ") || "0 chunks");
-    record(scenario, "الفهرس يعرض بطاقات الدروس الـ 62", (await page.locator('a.group[href^="#/lesson/"]').count()) === 62);
+    const expectedCards = expectedLessonCount();
+    record(scenario, `الفهرس يعرض بطاقات الدروس الـ ${expectedCards}`, (await page.locator('a.group[href^="#/lesson/"]').count()) === expectedCards);
     record(scenario, "نص الفهرس ظاهر وغير فارغ", (await textLen(page)) > 80);
     record(scenario, "لا أخطاء console غير متوقعة", diag.consoleErrors.length === 0, diag.consoleErrors[0] ?? null);
     record(scenario, "لا pageerror", diag.pageErrors.length === 0, diag.pageErrors[0] ?? null);

@@ -30,6 +30,9 @@ jobs:
       - name: TypeScript Checker Unit Tests
         run: npm run test:types
 
+      - name: Lesson Registration Consistency (Fix #6)
+        run: npm run test:registration
+
       - name: TypeScript Type Check (Baseline Ratchet)
         run: npm run typecheck
 

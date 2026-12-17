@@ -294,7 +294,15 @@ const changedFiles = [
 const allowedLesson44Scope = (p) =>
   p.startsWith("src/lessons/lesson44/") ||
   /^scripts\/audit-lesson44(?:-dom|-browser)?\.mjs$/.test(p) ||
-  /^docs\/lesson44-[\w-]+\.md$/.test(p);
+  /^docs\/lesson44-[\w-]+\.md$/.test(p) ||
+  // Fix #6: بنية تحتية مشتركة (نفس مجموعة النطاق في ل33/41/42/43) — لا محتوى درس آخر.
+  p === ".github/workflows/verify.yml" ||
+  p === "package.json" ||
+  p === "src/App.tsx" ||
+  p === "src/lessons/loaders.ts" ||
+  p.startsWith("src/shared/") ||
+  /^scripts\/[\w\-/.]+\.(mjs|ts)$/.test(p) ||
+  /^docs\/lesson\d+-static-audit\.json$/.test(p);
 
 ok(
   changedFiles.every(allowedLesson44Scope),

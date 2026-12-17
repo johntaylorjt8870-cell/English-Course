@@ -87,8 +87,9 @@ const prev = () => all("button").find((button) => button.textContent.includes("Ø
 ok(document.querySelector('[data-lesson="42"]'), "lesson shell renders");
 ok(document.body.textContent.includes("From Ability to Polite Communication"), "cover title present");
 ok(document.body.textContent.includes("CAN") && document.body.textContent.includes("COULD"), "cover states the two modals");
-const stations = all("aside nav button").filter((button) => button.hasAttribute("aria-expanded"));
-ok(stations.length === 10, `ten station buttons (got ${stations.length})`);
+// Shell groups: one row per station (10 stations), no aria-expanded in the group chrome.
+const stations = all("aside nav > div");
+ok(stations.length === 10, `ten station groups (got ${stations.length})`);
 ok(document.querySelector("#l42-main"), "scroll container present");
 
 // --- walk every slide ---------------------------------------------------

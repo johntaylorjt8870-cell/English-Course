@@ -295,21 +295,30 @@ ok(/client-side|جهة العميل/.test(read("TeacherArea42.tsx")), "the teach
 // --- design origin ----------------------------------------------------------
 const lesson = read("Lesson42.tsx");
 const design = read("design42.tsx");
-ok(lesson.includes('className="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800"'), "reuses the original Lessons 1–9 application shell");
+const shellSrc = readFileSync("src/shared/Lesson1Shell.tsx", "utf8");
+ok(
+  lesson.includes('rootClassName="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800"'),
+  "reuses the original Lessons 1–9 application shell",
+);
 ok(design.includes("rounded-[2rem] border border-slate-200 bg-white p-6"), "original white slide card with 2rem radius");
 ok(design.includes("font-head") && design.includes("anim-drift"), "original Changa heading + mascot drift");
-ok(!lesson.includes("LessonStepNav") && lesson.includes("bg-white/95 p-1.5 shadow-xl backdrop-blur"), "original floating pill step navigation");
-ok(lesson.includes("hidden w-72 shrink-0 border-l border-slate-200 bg-white/80 backdrop-blur lg:block"), "original right rail");
-ok(lesson.includes("from-sky-500 via-orange-400 to-emerald-500"), "original progress gradient");
-ok(lesson.includes("Signature") && lesson.includes("SignatureGhost"), "shared signature components reused");
+ok(
+  !lesson.includes("LessonStepNav") && lesson.includes("Lesson1Shell") && shellSrc.includes("bg-white/95 p-1.5 shadow-xl backdrop-blur"),
+  "shared Lesson1Shell floating pill step navigation",
+);
+ok(shellSrc.includes("hidden w-72 shrink-0 border-l border-slate-200 bg-white/80 backdrop-blur lg:block"), "original right rail (shared shell)");
+ok(shellSrc.includes("from-sky-500 via-orange-400 to-emerald-500"), "original progress gradient (shared shell)");
+ok(shellSrc.includes("Signature") && shellSrc.includes("SignatureGhost"), "shared signature components reused (shared shell)");
 ok(!/lesson42\.css|--panel|--primary|LANGUAGE CONTROL LAB|\.lesson42|\.station42|\.masthead42/i.test(lesson + design + kit + read("slides42.ts")), "no custom lesson design system or legacy Language Control Lab CSS");
 // The Lesson 41 rebuild uses the same shell; Lesson 42 must match it.
 const lesson41 = readFileSync("src/lessons/lesson41/Lesson41.tsx", "utf8");
-const shell = /className="(style-b font-body[^"]*)"/;
+const shell = /rootClassName="(style-b font-body[^"]*)"/;
 ok(shell.exec(lesson)?.[1] === shell.exec(lesson41)?.[1], "shell class string is byte-identical to the Lesson 41 rebuild");
-const pill = /className="(pointer-events-auto flex items-center gap-1\.5 rounded-full[^"]*)"/;
-ok(pill.exec(lesson)?.[1] === pill.exec(lesson41)?.[1], "floating step pill markup is identical to the Lesson 41 rebuild");
-ok(lesson.includes("pb-32") && lesson41.includes("pb-32"), "same reserved bottom space so the pill never covers content");
+ok(
+  lesson.includes("Lesson1Shell") && lesson41.includes("Lesson1Shell") && shellSrc.includes('className="pointer-events-auto flex items-center gap-1.5 rounded-full'),
+  "floating step pill markup lives in the shared shell (both rebuilds)",
+);
+ok(shellSrc.includes("pb-32"), "same reserved bottom space so the pill never covers content (shared shell)");
 
 // --- bidi / direction --------------------------------------------------------
 ["source42.ts", "teacherSource42.ts", "slides42.ts", "practice42.ts", "testData42.ts", "key42.ts", "design42.tsx"].forEach((file) => {

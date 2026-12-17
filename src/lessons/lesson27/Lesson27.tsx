@@ -29,7 +29,7 @@ import {
   type TestQ27,
   type Mcq27,
 } from "./data";
-import { Signature, SignatureGhost } from "../../shared/Signature";
+import Lesson1Shell, { type Lesson1ShellGroup } from "../../shared/Lesson1Shell";
 import { EnAr, LatinRuns } from "../../shared/bidi";
 import {
   En,
@@ -2880,268 +2880,189 @@ export default function Lesson27({ onExit }: { onExit?: () => void }) {
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (tab !== "lesson") return;
+      if (e.key === "Escape") {
+        setDrawer(false);
+        return;
+      }
+      if (tab !== "lesson" || drawer) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === "ArrowLeft") next();
-      if (e.key === "ArrowRight") prev();
+      else if (e.key === "ArrowRight") prev();
+      else if (e.key === "Home") setSlideIdx(0);
+      else if (e.key === "End") setSlideIdx(total - 1);
+      else if (e.key === " ") {
+        setSlideIdx((i) => Math.min(total - 1, i + 1));
+        e.preventDefault();
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [tab, total]);
+  }, [tab, drawer, total]);
+
+  const goToSlide = (i: number) => {
+    setSlideIdx(i);
+    setTab("lesson");
+    setDrawer(false);
+  };
+
+  const groups = useMemo<Lesson1ShellGroup[]>(
+    () => [
+      {
+        section: "خطوات الدرس",
+        items: slides.map((s, idx) => ({
+          index: idx,
+          title: <LatinRuns text={s.title} />,
+          mascot: s.mascot,
+          navId: s.id,
+        })),
+      },
+    ],
+    []
+  );
+
+  const areaTabs = (
+    <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1">
+      {(
+        [
+          ["lesson", "📖 الدرس"],
+          ["test", "📝 الاختبار"],
+          ["solutions", "💡 الحلول"],
+          ["teacher", "🔐 المعلم"],
+        ] as const
+      ).map(([t, label]) => (
+        <button
+          key={t}
+          type="button"
+          onClick={() => setTab(t)}
+          aria-current={tab === t ? "page" : undefined}
+          data-area-tab={t}
+          className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
+            tab === t
+              ? "bg-slate-900 text-white shadow-sm"
+              : "border border-slate-200 bg-white text-slate-600"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const areaLabel =
+    tab === "test"
+      ? "📝 الاختبار"
+      : tab === "solutions"
+        ? "💡 الحلول"
+        : tab === "teacher"
+          ? "🔐 المعلم"
+          : null;
+
+  const headerContent = (
+    <div className="flex flex-wrap items-center gap-2">
+      {onExit ? (
+        <button
+          type="button"
+          onClick={onExit}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-base shadow-sm transition hover:scale-105"
+          aria-label="العودة للصفحة الرئيسية"
+          title="العودة للصفحة الرئيسية"
+        >
+          🏠
+        </button>
+      ) : null}
+      {areaTabs}
+    </div>
+  );
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-violet-200">
-      {/* الشريط العلوي العام */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-[var(--lesson-shell-max)] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            {onExit && (
+    <div dir="rtl" data-area="student-lesson" className="contents">
+      <Lesson1Shell
+        rootClassName="style-b font-body relative flex h-screen flex-col overflow-hidden bg-[#f4f6fb] text-slate-800 selection:bg-violet-200"
+        rootDir="rtl"
+        rootDataLesson={27}
+        rootDataShell="lesson-1"
+        railTitle={<LatinRuns text="الدرس 27 · Past Perfect — الماضي التام" />}
+        railSubtitle={
+          <span className="block text-xs font-bold text-slate-400">
+            <LatinRuns text="THE FLASHBACK DIRECTOR · المخرج الذي يرتّب حدثين في الماضي" />
+          </span>
+        }
+        itemTitleClassName="min-w-0 truncate"
+        groups={groups}
+        activeIndex={tab === "lesson" ? slideIdx : -1}
+        onSelectStep={goToSlide}
+        railAriaLabel="خطوات الدرس 27"
+        markActiveStep
+        isMenuOpen={drawer}
+        onMenuOpenChange={(open) => (open ? setDrawer(true) : setDrawer(false))}
+        headerContent={headerContent}
+        progress={tab === "lesson" ? progress : 100}
+        counter={tab === "lesson" ? `${slideIdx + 1}/${total}` : areaLabel ?? "الدرس 27"}
+        counterDir={tab === "lesson" ? "ltr" : "rtl"}
+        mainId="l27-main"
+        onPrev={tab === "lesson" ? prev : () => setTab("lesson")}
+        onNext={next}
+        prevDisabled={tab === "lesson" && slideIdx === 0}
+        nextDisabled={tab === "lesson" && slideIdx === total - 1}
+        showNext={tab === "lesson"}
+        prevLabel={tab === "lesson" ? "→ السابق" : "← العودة إلى الدرس"}
+        nextLabel="التالي ←"
+        navAriaLabel={areaLabel ?? undefined}
+      >
+        {tab === "lesson" ? (
+          <div data-area="student-lesson" className="space-y-4">
+            {/* Mobile index row: quick access to the shell drawer + position chip */}
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm lg:hidden">
               <button
                 type="button"
-                onClick={onExit}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition active:scale-95 hover:bg-slate-50"
-                title="العودة للصفحة الرئيسية"
+                onClick={() => setDrawer(true)}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700"
               >
-                🏠
+                ☰ الفهرس
               </button>
+              <span data-slide-counter className="text-xs font-black text-violet-800">
+                خطوة {slideIdx + 1} من {total}
+              </span>
+            </div>
+            <Frame
+              mascot={curSlide.mascot}
+              step={curSlide.step}
+              badge={curSlide.section}
+              title={curSlide.title}
+              lead={curSlide.lead}
+              tip={curSlide.tip}
+              accent={ACCENT27}
+              sourceTag={curSlide.sourceTag}
+            >
+              <SlideBody id={curSlide.id} onGoTest={() => setTab("test")} />
+            </Frame>
+            {slideIdx === total - 1 && (
+              <FinalTest
+                lesson={27}
+                questions={FINAL_TESTS[27]}
+                accent="bg-violet-700"
+                onGoTeacher={() => setTab("teacher")}
+              />
             )}
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="shrink-0 rounded-lg bg-violet-700 px-2 py-0.5 text-xs font-black text-white">الدرس 27</span>
-                <span className="font-head text-sm font-black text-slate-900 sm:text-base md:text-lg"><LatinRuns text="Past Perfect — الماضي التام" /></span>
-              </div>
-              <div className="hidden text-xs font-bold text-slate-500 sm:block">
-                <LatinRuns text="THE FLASHBACK DIRECTOR · المخرج الذي يرتّب حدثين في الماضي" />
-              </div>
-            </div>
           </div>
-
-          {/* أزرار التبويب الرئيسية */}
-          <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={() => setTab("lesson")}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3 ${tab === "lesson" ? "bg-white text-violet-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
-            >
-              📖 الدرس
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("test")}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3 ${tab === "test" ? "bg-white text-violet-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
-            >
-              📝 الاختبار
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("solutions")}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3 ${tab === "solutions" ? "bg-white text-violet-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
-            >
-              💡 الحلول
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("teacher")}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3 ${tab === "teacher" ? "bg-white text-violet-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
-            >
-              🔐 المعلم
-            </button>
+        ) : tab === "test" ? (
+          <div data-area="l27-test" className="lesson-content-container">
+            <TestArea27 onShowSolutions={() => setTab("solutions")} />
           </div>
-        </div>
-      </header>
-
-      {/* محتوى التبويبات */}
-      <main id="l27-main" className="lesson-main-scroll mx-auto w-full max-w-[var(--lesson-shell-max)] py-6">
-        {tab === "lesson" && (
-          <div data-area="student-lesson" className="grid gap-6 lg:grid-cols-[280px_1fr]">
-            {/* القائمة الجانبية للشاشات الكبيرة */}
-            <aside className="hidden lg:block">
-              <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border-2 border-slate-200 bg-white p-4 shadow-sm space-y-2">
-                <div className="flex items-center justify-between border-b pb-2">
-                  <span className="font-head text-sm font-black text-slate-800">خطوات الدرس ({total})</span>
-                  <span data-slide-counter className="text-xs font-bold text-violet-700">{slideIdx + 1}/{total}</span>
-                </div>
-                <div className="space-y-1">
-                  {slides.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSlideIdx(idx)}
-                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-right text-xs font-bold transition ${
-                        slideIdx === idx ? "bg-violet-700 text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <span className="text-base shrink-0">{s.mascot}</span>
-                      <span className="truncate"><LatinRuns text={s.title} /></span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </aside>
-
-            {/* محتوى الشريحة المعروضة */}
-            <div className="min-w-0 space-y-4">
-              {/* شريط التقدم والتنقل السريع */}
-              <div className="flex items-center justify-between rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDrawer(true)}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 lg:hidden"
-                  >
-                    ☰ الفهرس
-                  </button>
-                  <span data-slide-counter className="text-xs font-black text-violet-800">
-                    خطوة {slideIdx + 1} من {total}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={slideIdx === 0}
-                    onClick={prev}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition active:scale-95 disabled:opacity-30 hover:bg-slate-50"
-                  >
-                    → السابق
-                  </button>
-                  <button
-                    type="button"
-                    disabled={slideIdx === total - 1}
-                    onClick={next}
-                    className="rounded-xl bg-violet-700 px-4 py-1.5 text-xs font-bold text-white transition active:scale-95 disabled:opacity-30 hover:bg-violet-800"
-                  >
-                    التالي ←
-                  </button>
-                </div>
-              </div>
-
-              {/* خط التقدم المتحرك */}
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full bg-gradient-to-r from-violet-600 to-indigo-600 transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-
-              {/* إطار الشريحة الفعلي */}
-              <Frame
-                mascot={curSlide.mascot}
-                step={curSlide.step}
-                badge={curSlide.section}
-                title={curSlide.title}
-                lead={curSlide.lead}
-                tip={curSlide.tip}
-                accent={ACCENT27}
-                sourceTag={curSlide.sourceTag}
-              >
-                <SlideBody id={curSlide.id} onGoTest={() => setTab("test")} />
-              </Frame>
-
-              {/* 🏁 الاختبار النهائي — طبقة نهاية الدرس (تظهر مع الخطوة الأخيرة فقط) */}
-              {slideIdx === total - 1 && (
-                <FinalTest
-                  lesson={27}
-                  questions={FINAL_TESTS[27]}
-                  accent="bg-violet-700"
-                  onGoTeacher={() => setTab("teacher")}
-                />
-              )}
-
-              {/* أزرار التنقل السفلية */}
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  type="button"
-                  disabled={slideIdx === 0}
-                  onClick={prev}
-                  className="rounded-2xl border-2 border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition active:scale-95 disabled:opacity-30 hover:bg-slate-50"
-                >
-                  → الخطوة السابقة
-                </button>
-                <button
-                  type="button"
-                  disabled={slideIdx === total - 1}
-                  onClick={next}
-                  className="rounded-2xl bg-violet-700 px-6 py-2.5 text-sm font-black text-white shadow transition active:scale-95 disabled:opacity-30 hover:bg-violet-800"
-                >
-                  الخطوة التالية ←
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === "test" && (
-          <div className="lesson-content-container">
-            <TestArea27
-              onShowSolutions={() => {
-                setTestUnlocked(true);
-                setTab("solutions");
-              }}
-            />
-          </div>
-        )}
-
-        {tab === "solutions" && (
-          <div className="lesson-content-container">
+        ) : tab === "solutions" ? (
+          <div data-area="l27-solutions" className="lesson-content-container">
             <Solutions27 unlocked={testUnlocked || teacherUnlocked} />
           </div>
-        )}
-
-        {tab === "teacher" && (
-          <div className="lesson-content-container">
+        ) : (
+          <div data-area="l27-teacher" className="lesson-content-container">
             <TeacherArea27
               unlocked={teacherUnlocked}
-              onUnlockChange={(u) => {
-                setTeacherUnlocked(u);
-                if (u) setTestUnlocked(true);
-              }}
+              onUnlockChange={setTeacherUnlocked}
               onGoSolutions={() => setTab("solutions")}
             />
           </div>
         )}
-      </main>
-
-      {/* Drawer للتنقل على الشاشات الصغيرة */}
-      {drawer && (
-        <div className="fixed inset-0 z-50 flex bg-slate-900/60 backdrop-blur-sm lg:hidden">
-          <div className="mr-auto h-full w-4/5 max-w-sm overflow-y-auto bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-3">
-              <span className="font-head text-base font-black text-slate-900">فهرس الخطوات ({total})</span>
-              <button
-                type="button"
-                onClick={() => setDrawer(false)}
-                className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 font-bold text-slate-600"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="mt-3 space-y-1">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setSlideIdx(idx);
-                    setDrawer(false);
-                  }}
-                  className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-xs font-bold transition ${
-                    slideIdx === idx ? "bg-violet-700 text-white" : "text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  <span className="text-base">{s.mascot}</span>
-                  <span className="truncate"><LatinRuns text={s.title} /></span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* التوقيع */}
-      <footer className="mt-12 border-t border-slate-200 bg-white py-6 text-center">
-        <Signature />
-      </footer>
+      </Lesson1Shell>
     </div>
   );
 }

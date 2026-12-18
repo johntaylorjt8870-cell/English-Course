@@ -230,9 +230,10 @@ const changed = base
 ok(changed.every(path => integration.has(path)
   || path === 'src/index.css' || path.startsWith('src/shared/')
   || path.startsWith('src/lessons/lesson32/') || path.startsWith('src/lessons/lesson33/')
+  || path.startsWith('src/lessons/lesson27/') /* Fix #6 slice 3: تقسيم داخلي */
   || path.startsWith('src/lessons/lesson43/') || path.startsWith('src/lessons/lesson44/')
   || /^docs\/(?:lesson|navigation-|runtime-audit|lazy-loading)/.test(path)
   || /^scripts\/[\w\-/.]+\.(mjs|ts)$/.test(path)), `no unrelated modified files (${changed.join(', ')})`);
-ok(!changed.some(path => /^src\/lessons\/lesson(?:[1-9]|[1-2][0-9]|3[014-9]|4[0-2])\//.test(path)), 'Lessons 1–42 (except shared nav in 32–33) source remains untouched');
+ok(!changed.some(path => /^src\/lessons\/lesson(?!27\/)(?:[1-9]|[1-2][0-9]|3[014-9]|4[0-2])\//.test(path)), 'Lessons 1–42 (except shared nav in 32–33, L27 split) source remains untouched');
 
 console.log(`Lesson 43 static/data audit passed: ${checks} assertions; 38 sections (${totalUnits} units), ${practice.length} practice items, 25 test questions, ${solutions.length} detailed keys, ${pairs.length} contrast pairs.`);

@@ -29,6 +29,7 @@ const esbuild = require("esbuild");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = readFileSync(join(root, "src/lessons/lesson27/data.ts"), "utf8");
 const view = readFileSync(join(root, "src/lessons/lesson27/Lesson27.tsx"), "utf8");
+const steps = readFileSync(join(root, "src/lessons/lesson27/Steps27.tsx"), "utf8");
 const app = (readFileSync(join(root, "src/App.tsx"), "utf8") + "\n" + readFileSync(join(root, "src/lessons/loaders.ts"), "utf8"));
 const outFile = join(root, "node_modules", ".lesson27-audit.mjs");
 
@@ -78,7 +79,7 @@ const sourcePhrases = [
   "Last Saturday, Adam was walking through an old building when he noticed a strange door.",
 ];
 for (const phrase of sourcePhrases) {
-  ok(data.includes(phrase) || view.includes(phrase), `source phrase preserved: ${phrase}`);
+  ok(data.includes(phrase) || view.includes(phrase) || steps.includes(phrase), `source phrase preserved: ${phrase}`);
 }
 
 // ---------- 3) الأخطاء المقصودة للتدريب التربوي ----------
@@ -95,17 +96,17 @@ const wrongSentences = [
   "Yesterday, I had visited my grandmother.",
 ];
 for (const wrong of wrongSentences) {
-  ok(data.includes(wrong) || view.includes(wrong), `intentionally wrong sentence preserved for training: ${wrong}`);
+  ok(data.includes(wrong) || view.includes(wrong) || steps.includes(wrong), `intentionally wrong sentence preserved for training: ${wrong}`);
 }
 
 // ---------- 4) تصحيح خطأ الطباعة في المصدر للقسم ㊸ السؤال 2 ----------
 ok(data.includes("TYPO_S43_Q2"), "typo documentation object exists");
 ok(data.includes("founded"), "corrected distractor founded present in exercise data");
-ok(view.includes("TYPO_S43_Q2"), "typo explanation surfaced to learner with Platform Explanation");
+ok(view.includes("TYPO_S43_Q2") || steps.includes("TYPO_S43_Q2"), "typo explanation surfaced to learner with Platform Explanation");
 
 // ---------- 5) 53 خطوة أصلية + تنقل كامل ----------
-ok(view.includes("const slides: Slide[]"), "native slide list declared");
-ok((view.match(/\{ id: "(?:cover|bridge|objectives|s\d+|golden|words|rule|map|finalrule|closing)", section:/g) || []).length === 53, "exactly 53 navigable steps declared");
+ok(steps.includes("const slides: Slide[]"), "native slide list declared");
+ok(((view.match(/\{ id: "(?:cover|bridge|objectives|s\d+|golden|words|rule|map|finalrule|closing)", section:/g) || []).length + (steps.match(/\{ id: "(?:cover|bridge|objectives|s\d+|golden|words|rule|map|finalrule|closing)", section:/g) || []).length) === 53, "exactly 53 navigable steps declared");
 ok(view.includes("data-slide-counter"), "progress counter data attribute present");
 ok(view.includes("→ السابق") && view.includes("التالي ←"), "Previous/Next controls present");
 ok(view.includes("ArrowLeft") && view.includes("ArrowRight"), "keyboard arrow navigation wired");
@@ -146,7 +147,7 @@ for (const hook of [
   "l27-ex-final10",
   "l27-ex-story",
 ]) {
-  ok(view.includes(`data-en-seq="${hook}"`), `interactive experience hook rendered: ${hook}`);
+  ok(view.includes(`data-en-seq="${hook}"`) || steps.includes(`data-en-seq="${hook}"`), `interactive experience hook rendered: ${hook}`);
 }
 
 // ---------- 7) المناطق الأربع المنفصلة ----------
@@ -180,10 +181,10 @@ for (const topic of ["TEACHER_27_OVERVIEW", "TEACHER_27_NOTES", "TEACHER_27_SOLU
 }
 
 // ---------- 11) الاتجاه و BIDI ----------
-ok(view.includes('dir="rtl"') && view.includes('dir="ltr"'), "RTL shell with LTR English isolation");
+ok(view.includes('dir="rtl"') && (view.includes('dir="ltr"') || steps.includes('dir="ltr"')), "RTL shell with LTR English isolation");
 ok(view.includes("LatinRuns"), "mixed Arabic/English text rendered through LatinRuns");
-ok(!view.includes("split(/(\\s+)/)"), "no per-token space splitting (word-reversal engine banned)");
-ok(view.includes("PlatformTag") || view.includes("Platform Explanation"), "platform explanations labeled with PlatformTag");
+ok(!view.includes("split(/(\\s+)/)") && !steps.includes("split(/(\\s+)/)"), "no per-token space splitting (word-reversal engine banned)");
+ok(view.includes("PlatformTag") || steps.includes("PlatformTag") || view.includes("Platform Explanation") || steps.includes("Platform Explanation"), "platform explanations labeled with PlatformTag");
 
 // ---------- 12) التسجيل في App.tsx ----------
 ok(app.includes('<LazyLessonHost route={route} onExit={goHome} />') && app.includes('import("./lesson27/Lesson27")'), "Lesson 27 routed via LazyLessonHost + lazy registry");
@@ -338,12 +339,12 @@ export { React as React_, createRoot, Lesson27, mount };
   // المطلوب حذفه هو لوحة «نص المصدر الحرفي — اضغط للعرض» (كانت في الدرس 32)،
   // لا أسطر المصدر نفسها: فهذه محتوى الكتاب، تظهر تلقائيًا بعد إتمام المحاولة.
   {
-    const sites = (view.match(/<SourceReveal /g) || []).length;
+    const sites = (view.match(/<SourceReveal /g) || []).length + (steps.match(/<SourceReveal /g) || []).length;
     ok(sites === 10, `الدرس 27: أسطر المصدر الحرفية العشرة محفوظة (${sites})`);
-    ok(/function SourceReveal\(\{ text \}: \{ text: string \}\)/.test(view), "الدرس 27: مكوّن سطر المصدر محفوظ");
+    ok(/function SourceReveal\(\{ text \}: \{ text: string \}\)/.test(view + steps), "الدرس 27: مكوّن سطر المصدر محفوظ");
     ok(!/اضغط للعرض|نص المصدر الحرفي|SourceReveal32/.test(view), "الدرس 27: لا لوحة «اضغط للعرض» لنص المصدر");
     ok(!/<details|<summary/.test(view), "الدرس 27: لا collapsible لكشف نص المصدر");
-    const comp = /function SourceReveal\(\{ text \}: \{ text: string \}\) \{([\s\S]*?)\n\}/.exec(view);
+    const comp = /function SourceReveal\(\{ text \}: \{ text: string \}\) \{([\s\S]*?)\n\}/.exec(steps);
     ok(!!comp && !/<button|<details|<summary|onClick|useState/.test(comp[1]), "الدرس 27: سطر المصدر محتوى ساكن لا عنصر فتح بالضغط");
     ok(!!comp && /data-reveal-block/.test(comp[1]) && /📜\s*من\s+المصدر/.test(comp[1]), "الدرس 27: سطر المصدر موسوم data-reveal-block + 📜 من المصدر");
   }

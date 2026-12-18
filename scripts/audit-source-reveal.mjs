@@ -65,9 +65,9 @@ for (const [re, label] of banned) {
 // بـ«ليس من المصدر». الممنوع: أن يتحوّل الوسم إلى عنصر يُفتَح بالضغط.
 {
   const badgeFiles = srcFiles.filter((f) => /📜\s*من\s+المصدر/.test(read(f))).map(rel).sort();
-  const allowed = ["src/lessons/lesson27/Lesson27.tsx", "src/lessons/lesson29/Lesson29.tsx", "src/lessons/lesson32/kit32.tsx"].sort();
+  const allowed = ["src/lessons/lesson27/Steps27.tsx", "src/lessons/lesson29/Lesson29.tsx", "src/lessons/lesson32/kit32.tsx"].sort();
   ok(badgeFiles.join(",") === allowed.join(","), `وسم المصدر محصور في ملفات أسطر المصدر (${badgeFiles.join(", ") || "لا شيء"})`);
-  for (const f of ["src/lessons/lesson27/Lesson27.tsx", "src/lessons/lesson29/Lesson29.tsx"]) {
+  for (const f of ["src/lessons/lesson27/Steps27.tsx", "src/lessons/lesson29/Lesson29.tsx"]) {
     const comp = /function SourceReveal\(\{ text \}: \{ text: string \}\) \{([\s\S]*?)\n\}/.exec(read(join(root, f)));
     ok(!!comp, `${f}: مكوّن سطر المصدر محفوظ (محتوى الكتاب)`);
     if (comp) {
@@ -95,7 +95,7 @@ for (const [re, label] of banned) {
 
 // ------- 3) لوحة «اضغط للعرض» محذوفة، وأسطر المصدر نفسها محفوظة -------
 {
-  const l27 = read(join(root, "src/lessons/lesson27/Lesson27.tsx"));
+  const l27 = read(join(root, "src/lessons/lesson27/Lesson27.tsx")) + "\n" + read(join(root, "src/lessons/lesson27/Steps27.tsx"));
   const l29 = read(join(root, "src/lessons/lesson29/Lesson29.tsx"));
   const l32kit = read(join(root, "src/lessons/lesson32/kit32.tsx"));
   const l32steps = read(join(root, "src/lessons/lesson32/Steps32.tsx"));

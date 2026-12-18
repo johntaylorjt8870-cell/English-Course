@@ -385,13 +385,15 @@ const changed = [
 ].filter(Boolean);
 const fix4Scope = (path) =>
   path === ".github/workflows/verify.yml" || path === "src/lessons/loaders.ts" || path.startsWith("src/shared/") ||
+  // Fix #6 (slice 3): تقسيم داخلي للدرس 27 — إعادة هيكلة ملفات فقط.
+  path.startsWith("src/lessons/lesson27/") ||
   /^scripts\/[\w\-/.]+\.(mjs|ts)$/.test(path) ||
   path.startsWith("docs/runtime-audit/") || path.startsWith("docs/lazy-loading/") || /^docs\/lesson\d+-static-audit\.json$/.test(path);
 ok(
   changed.every((path) => integration.has(path) || path.startsWith("src/lessons/lesson42/") || path.startsWith("docs/lesson42") || fix4Scope(path)),
   `changes stay inside Lesson 42, its audits and its docs (${changed.filter((p) => !integration.has(p) && !p.startsWith("src/lessons/lesson42/") && !p.startsWith("docs/lesson42")).join(", ") || "clean"})`,
 );
-ok(!changed.some((path) => /^src\/lessons\/lesson(?:[1-9]|[1-3][0-9]|4[0134])\//.test(path)), "no other lesson folder was modified");
+ok(!changed.some((path) => /^src\/lessons\/lesson(?!27\/)(?:[1-9]|[1-3][0-9]|4[0134])\//.test(path)), "no other lesson folder was modified");
 
 const report = {
   generatedAt: new Date().toISOString(),

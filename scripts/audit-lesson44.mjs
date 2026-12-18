@@ -293,6 +293,8 @@ const changedFiles = [
 ];
 const allowedLesson44Scope = (p) =>
   p.startsWith("src/lessons/lesson44/") ||
+  // Fix #6 (slice 3): تقسيم داخلي للدرس 27 — إعادة هيكلة ملفات فقط.
+  p.startsWith("src/lessons/lesson27/") ||
   /^scripts\/audit-lesson44(?:-dom|-browser)?\.mjs$/.test(p) ||
   /^docs\/lesson44-[\w-]+\.md$/.test(p) ||
   // Fix #6: بنية تحتية مشتركة (نفس مجموعة النطاق في ل33/41/42/43) — لا محتوى درس آخر.

@@ -1063,6 +1063,8 @@ eq(report.length, 0, `student-copy: لا تسميات مصدر في نص الط�
     integration.has(p) ||
     fix4Scope(p) ||
     p.startsWith("src/lessons/lesson33/") ||
+    // Fix #6 (slice 3): تقسيم داخلي للدرس 27 — إعادة هيكلة ملفات فقط، لا محتوى درس آخر.
+    p.startsWith("src/lessons/lesson27/") ||
     p.startsWith("docs/lesson33") ||
     p.startsWith("docs/navigation-fix-visual/");
   const resolveBase = () => {
@@ -1087,7 +1089,7 @@ eq(report.length, 0, `student-copy: لا تسميات مصدر في نص الط�
     changed.every(inScope),
     `git: التغييرات داخل الدرس 33 وتدقيقاته ووثائقه (${changed.filter((p) => !inScope(p)).join(", ") || "لا شيء"})`,
   );
-  ok(!changed.some((p) => /^src\/lessons\/lesson(?!33\/)/.test(p)), "git: لم يُمَسّ مجلد درس آخر");
+  ok(!changed.some((p) => /^src\/lessons\/lesson(?!33\/|27\/)/.test(p)), "git: لم يُمَسّ مجلد درس آخر");
   ok(!changed.some((p) => p.startsWith("src/shared/") && !integration.has(p)), "git: لم تُمَسّ المكونات المشتركة خارج نطاق Fix #4 (LazyLessonHost/LessonLoadingFallback/LessonErrorBoundary)");
 }
 
